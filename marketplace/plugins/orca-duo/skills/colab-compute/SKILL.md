@@ -1,6 +1,6 @@
 ---
 name: colab-compute
-description: 运行训练、批量推理、GPU/CUDA 计算、耗时的科研实验或查询 Google Colab 算力时使用。默认优先使用 Colab CLI，遵循项目算力选择。本地小测试可直接运行。
+description: Check Colab status and compute preferences for training, GPU work and long experiments. 运行训练、批量推理、GPU/CUDA 计算、耗时的科研实验或查询 Google Colab 算力时使用。默认优先使用 Colab CLI，遵循项目算力选择。本地小测试可直接运行。
 ---
 
 # 科研计算

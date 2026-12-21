@@ -15,9 +15,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from side.roles import ROLES
 
+ENGLISH = os.environ.get("ORCA_LANGUAGE") == "en"
 WEB = HERE / "side/web"
-VERSION = "3.6.0"
-URI = "ui://orca-duo/gemini-v360.html"
+VERSION = "3.7.0"
+URI = "ui://orca-duo/gemini-v370.html"
 MIME = "text/html;profile=mcp-app"
 READ = (
     "state",
@@ -69,7 +70,11 @@ PANEL_TOOLS = {
     ),
 }
 SESSIONS = {}
-INFO = {"name": "orca-duo", "title": "Gemini 协作", "version": VERSION}
+INFO = {
+    "name": "orca-duo",
+    "title": "Gemini" if ENGLISH else "Gemini 协作",
+    "version": VERSION,
+}
 CAPS = {
     "tools": {"listChanged": False},
     "resources": {"subscribe": False, "listChanged": False},
@@ -331,6 +336,10 @@ def descriptors():
         )
         entry["annotations"]["destructiveHint"] = destructive
         tools.append(entry)
+    if ENGLISH:
+        from side.english_tools import localize
+
+        localize(tools)
     return tools
 
 
@@ -488,7 +497,11 @@ def invoke(params):
             ):
                 raise ValueError("请选择 Gemini 协作启动文件。")
         return result(
-            "Gemini 协作已关联本对话，显示状态请以面板回执为准。",
+            (
+                "Gemini is linked to this thread. Check panel status to confirm it is visible."
+                if ENGLISH
+                else "Gemini 协作已关联本对话，显示状态请以面板回执为准。"
+            ),
             bind(tid, root, "file" if name == "open_orcaduo" else "panel"),
         )
     import panel
@@ -609,7 +622,7 @@ def rpc(method, params):
         return dict(tools=descriptors())
     if method == "resources/list":
         return dict(
-            resources=[dict(uri=URI, name="gemini", title="Gemini 协作", mimeType=MIME)]
+            resources=[dict(uri=URI, name="gemini", title=INFO["title"], mimeType=MIME)]
         )
     if method == "resources/templates/list":
         return dict(resourceTemplates=[])
@@ -625,7 +638,11 @@ def rpc(method, params):
                 "availableDisplayModes": ["fullscreen", "inline"],
                 "preferredDisplayMode": "fullscreen",
             },
-            "openai/widgetDescription": "当前对话里的 Gemini 模型、消息与核验。",
+            "openai/widgetDescription": (
+                "Choose a Gemini model, review messages and verify findings in this thread."
+                if ENGLISH
+                else "当前对话里的 Gemini 模型、消息与核验。"
+            ),
         }
         return dict(contents=[dict(uri=URI, mimeType=MIME, text=html(), _meta=meta)])
     if method == "tools/call":

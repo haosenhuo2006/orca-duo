@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="gemini.png">
-<link rel="stylesheet" href="vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=360">
+<link rel="stylesheet" href="vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=370">
 </head>
 <body>
 <div id="startup"><img src="gemini.png" alt=""><strong>Gemini 协作</strong><span>正在连接本机协作面板…</span></div>
@@ -55,7 +55,7 @@
         <button class="icon" title="添加文件和上下文" data-action="add" aria-haspopup="menu"><i data-i="Plus"></i></button>
         <button class="mini" id="roleButton" title="协作方式" data-action="roleMenu" aria-haspopup="menu"></button>
         <div class="grow"></div>
-        <button class="mini" id="model" data-action="modelMenu" aria-label="选择 Gemini 模型与推理强度" aria-haspopup="menu"><img src="gemini.png" alt=""><span class="clip">Gemini</span><i data-i="ChevronDown"></i></button>
+        <button class="mini" id="model" aria-live="polite" data-action="modelMenu" aria-label="选择 Gemini 模型与推理强度" aria-haspopup="menu"><img src="gemini.png" alt=""><span class="clip">Gemini</span><i data-i="ChevronDown"></i></button>
         <button class="icon" data-action="preview" title="预览实际发送内容" id="preview"><i data-i="Eye"></i></button>
         <button class="primary send" id="send" title="发送给 Gemini (↵)" data-action="send" disabled><i data-i="ArrowUp"></i></button>
       </div>
@@ -78,7 +78,9 @@
 <input type="file" hidden id="upload" multiple>
 <dialog id="sheet" aria-labelledby="sheetTitle"><div class="row sheetHeader"><button id="back" data-action="back" class="icon" title="返回"><i data-i="ArrowLeft"></i></button><h2 id="sheetTitle" class="grow"></h2><button data-action="dismiss" class="icon" title="关闭 (Esc)"><i data-i="X"></i></button></div><div id="sheetBody"></div><div id="sheetFooter"></div></dialog>
 <div id="toast" role="status" hidden></div>
+<script src="locale.js?v=370"></script>
 <script src="vendor/marked.umd.js"></script><script src="vendor/purify.min.js"></script>
-<script src="vendor/katex.min.js"></script><script src="icons.js?v=360"></script>
-<script src="host.js?v=360"></script><script src="menus.js?v=360"></script><script src="roles.js?v=360"></script><script src="progress.js?v=360"></script><script src="drafts.js?v=360"></script><script src="memory.js?v=360"></script><script src="quotes.js?v=360"></script><script src="app.js?v=360"></script>
+<script src="vendor/katex.min.js"></script>
+<script src="icons.js?v=370"></script>
+<script src="host.js?v=370"></script><script src="menus.js?v=370"></script><script src="roles.js?v=370"></script><script src="progress.js?v=370"></script><script src="drafts.js?v=370"></script><script src="memory.js?v=370"></script><script src="quotes.js?v=370"></script><script src="app.js?v=370"></script>
 </body></html>

@@ -1,4 +1,8 @@
-# Gemini 协作 · Orca Duo 3.6
+# Gemini 协作 · Orca Duo 3.7
+
+[30 秒演示与中文解说](demo/README.md#中文解说) · [English quick start](../README.md#quick-start)
+
+面板默认跟随 Codex 或浏览器的界面语言。点右上角「… → 语言」可为当前项目选择「跟随系统」「简体中文」或「English」。在英文界面使用 **… → Language**。同项目的其他面板会同步这个设置，不改已有消息、引用、记忆或草稿。静态插件入口按安装时的系统语言生成，安装命令可附加 `--language en` 或 `--language zh-CN`。独立的 macOS 选区按钮跟随系统语言。
 
 平常就在 **Codex 主对话** 里说「对齐项目进度，继续这一步」。第一次协作可以说「这一步先核对损失归一化，固定同一批样本，让 Gemini 找反例，你来实测」。需要看面板时说「打开 Gemini 协作」。只对齐或打开面板不会向 Gemini 发问。
 
@@ -162,12 +166,16 @@
 /usr/bin/python3 -I tests/native_event.py
 /usr/bin/python3 -I tests/native_event.py --code-mode
 node tests/ui.cjs
+node tests/checkout.cjs
+node tests/tasks.cjs
+ORCA_TEST_ENGLISH=1 node tests/ui.cjs
+ORCA_TEST_ENGLISH=1 ORCA_TEST_SERVER=actual node tests/ui.cjs
 ORCA_TEST_SERVER=actual node tests/ui.cjs
 ORCA_TEST_SERVER=modern node tests/ui.cjs
 ORCA_TEST_SERVER=actual ORCA_TEST_RENDERER=1 ORCA_DENSITY=2 node tests/ui.cjs
 ```
 
-后两项用临时 CODEX_HOME 安装本地插件，与真实 Codex App Server 和临时会话通信。宿主外壳和 Gemini 答复使用测试替身。验证自动分工、专用型号、临时覆盖、主题切换、窗口宽度、输入法、跨页签草稿、项目记忆、实际资源加载和关闭实验渲染后的回退。它们不能证明某个 Codex 桌面版本一定会呈现原生面板。
+带 `ORCA_TEST_SERVER` 的命令用临时 CODEX_HOME 安装本地插件，与真实 Codex App Server 和临时会话通信。宿主外壳和 Gemini 答复使用测试替身。验证自动分工、专用型号、临时覆盖、主题切换、窗口宽度、输入法、跨页签草稿、项目记忆、实际资源加载和关闭实验渲染后的回退。英文测试另查语言切换、项目偏好、原文保留、交回主对话前的确认和示例订单数。它们不能证明某个 Codex 桌面版本一定会呈现原生面板。
 
 `tests/native_event.py` 在临时目录使用固定的本机 Responses 数据，分别验证普通工具、代码模式的 `item/started` 与 `item/completed`。两个事件需包含 `mcpAppUi` 和 `preferredModelDisplayMode: fullscreen`。源码对应 [Codex 的 MCP 事件](https://github.com/openai/codex/blob/main/codex-rs/core/src/mcp_tool_call.rs) 与 [桌面显示模式](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#display-modes)。首屏由插件在宿主握手完成、面板布局可见后报告。独立网页请求没有原生会话权限。
 

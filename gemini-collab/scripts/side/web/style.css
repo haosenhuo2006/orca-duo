@@ -858,6 +858,14 @@ footer {
   color: var(--muted);
   margin-bottom: 7px;
 }
+#status > svg {
+  width: 14px;
+  flex: none;
+}
+#status .relayMessage {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
 #status button {
   padding: 3px 8px;
   font-size: 12px;
@@ -1753,8 +1761,9 @@ footer {
 .post.mine .toolbar button {
   margin: 0;
 }
-.post.mine .toolbar {
-  margin-right: -4px;
+.post.mine .toolbar,
+.post.mine .meta {
+  max-width: 100%;
 }
 .post.question {
   margin-bottom: 16px;

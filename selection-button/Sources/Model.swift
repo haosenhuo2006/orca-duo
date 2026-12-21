@@ -1,6 +1,12 @@
 import AppKit
 
-let buttonTitle = "在 Orca 协作中提问"
+private let prefersChinese = Locale.preferredLanguages.first?.lowercased().hasPrefix("zh") == true
+func localText(_ zh: String, _ en: String) -> String {
+    prefersChinese ? zh : en
+}
+
+let buttonTitle = localText("在 Orca 协作中提问", "Ask in Orca")
+let draftNotice = localText("正在加入草稿…", "Adding…")
 let codexID = "com.openai.codex"
 
 enum ActionLabel: Equatable {
@@ -95,15 +101,15 @@ enum Delivery: String, CaseIterable {
     var success: Bool { self == .added || self == .duplicate }
     var message: String {
         switch self {
-        case .added: return "已加入草稿"
-        case .duplicate: return "草稿中已有引用"
-        case .noSelection: return "请重新选中原文"
-        case .noPanel: return "请先展开协作侧栏"
-        case .ambiguous: return "请拖入目标侧栏"
-        case .unmatched: return "未匹配，请拖入"
-        case .refused: return "请检查长度和凭据"
-        case .unavailable: return "请先打开协作"
-        case .uncertain: return "请核对协作草稿"
+        case .added: return localText("已加入草稿", "Draft ready")
+        case .duplicate: return localText("草稿中已有引用", "In draft")
+        case .noSelection: return localText("请重新选中原文", "Reselect")
+        case .noPanel: return localText("请先展开协作侧栏", "Open panel")
+        case .ambiguous: return localText("请拖入目标侧栏", "Drag to tab")
+        case .unmatched: return localText("未匹配，请拖入", "Drag to tab")
+        case .refused: return localText("请检查长度和凭据", "Check text")
+        case .unavailable: return localText("请先打开协作", "Open Orca")
+        case .uncertain: return localText("请核对协作草稿", "Check draft")
         }
     }
     static func decode(_ data: Data, error: String, status: Int32) -> Delivery {

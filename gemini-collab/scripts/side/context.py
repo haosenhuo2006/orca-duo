@@ -21,11 +21,11 @@ def estimate(text):
     )
 
 
-def shorten(text, cap):
+def shorten(text, cap, english=False):
     total = estimate(text)
     if total <= cap:
         return text
-    marker = "\n[中间已节选]\n"
+    marker = "\n[excerpt]\n" if english else "\n[中间已节选]\n"
     n = max(1, int(len(text) * (cap - estimate(marker)) / total))
 
     def take(k):
@@ -37,11 +37,12 @@ def shorten(text, cap):
     return take(n)
 
 
-def history_block(rows, compact):
+def history_block(rows, compact, english=False):
     """Newest first. Never truncate the current user question or selected files."""
 
     def format_record(parts):
-        return "\n".join(label + "： " + value for label, value in parts if value)
+        separator = " · " if english else "： "
+        return "\n".join(label + separator + value for label, value in parts if value)
 
     old = [[(label, text) for label, text in record if text] for record in rows]
     before = "\n\n".join(format_record(r) for r in reversed(old))
@@ -72,7 +73,8 @@ def history_block(rows, compact):
                 limits[j] += extra
                 slack -= extra
             clipped = [
-                (label, shorten(v, limits[j])) for j, (label, v) in enumerate(record)
+                (label, shorten(v, limits[j], english))
+                for j, (label, v) in enumerate(record)
             ]
         block = format_record(clipped)
         left -= estimate(block) + 2

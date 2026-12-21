@@ -177,6 +177,79 @@ class Verify(unittest.TestCase):
         with self.assertRaises(ValueError):
             store.roles.select("写信", ["writer"])
 
+    def test_panel_language_stays_with_project_and_invalidates_old_preview(self):
+        sibling = base / duo.uid()
+        sibling.mkdir()
+        with store.db(True) as c:
+            separate = store.space(c, str(sibling))
+        store.set_prefs(self.r, dict(language="en"), self.models)
+        self.assertEqual(store.snap(self.other)["project"]["language"], "en")
+        with store.db() as c:
+            self.assertEqual(store.project(c, separate)["language"], "auto")
+        for invalid in ("en<script>", "", [], None):
+            with self.assertRaises(ValueError):
+                store.set_prefs(self.r, dict(language=invalid), self.models)
+            with self.assertRaises(ValueError):
+                store.preview(self.r, dict(body="Check", locale=invalid), "user", self.models[0])
+        q = dict(body="Review this change.", role="review")
+        preview = store.preview(self.r, q, "user", self.models[0])
+        self.assertIn("Never use tools", preview["prompt"])
+        self.assertNotRegex(preview["prompt"], "[一-鿿]")
+        store.set_prefs(self.r, dict(language="zh-CN"), self.models)
+        with self.assertRaisesRegex(ValueError, "重新预览"):
+            store.create(
+                self.r, dict(q, proof=preview["proof"]), "user", self.models[0], self.models
+            )
+        self.assertFalse(store.snap(self.r)["posts"])
+        store.set_prefs(self.other, dict(language="auto"), self.models)
+        self.assertEqual(store.snap(self.r)["project"]["language"], "auto")
+        self.assertEqual(
+            store.preview(self.r, q, "user", self.models[0])["prompt"],
+            preview["prompt"],
+        )
+
+    def test_language_changes_only_known_prompt_labels(self):
+        body = "请复核这行代码。Keep 已完成 and Ask in Orca verbatim."
+        source = "const title = '<button>项目讨论</button>'"
+        q = dict(body=body, attachments=[dict(name="原文.js", text=source)], depth=0)
+        for role in store.ROLES:
+            en, zh = [
+                store.preview(
+                    self.r, dict(q, role=role, locale=language), "user", self.models[0]
+                )
+                for language in ("en", "zh-CN")
+            ]
+            for draft in (en, zh):
+                self.assertIn(body, draft["prompt"])
+                self.assertIn(source, draft["prompt"])
+                self.assertIn("原文.js", draft["prompt"])
+            for field in ("model", "role", "body", "choice", "history", "attachments"):
+                self.assertEqual(en[field], zh[field])
+            self.assertNotEqual(en["proof"], zh["proof"])
+
+    def test_translated_tool_catalog_keeps_the_same_capabilities(self):
+        import native
+
+        def catalog(english):
+            with patch.object(native, "ENGLISH", english):
+                return native.descriptors.__wrapped__()
+
+        def capabilities(data):
+            if isinstance(data, dict):
+                return {
+                    k: capabilities(v)
+                    for k, v in data.items()
+                    if k not in ("description", "title")
+                }
+            if isinstance(data, list):
+                return [capabilities(v) for v in data]
+            return data
+
+        en, zh = catalog(True), catalog(False)
+        self.assertEqual(capabilities(en), capabilities(zh))
+        self.assertNotRegex(json.dumps(en, ensure_ascii=False), "[一-鿿]")
+        self.assertIn("Gemini 协作", [t["title"] for t in zh])
+
     def test_pick_is_local_and_public_schema_matches(self):
         import native
 

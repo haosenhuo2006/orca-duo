@@ -168,8 +168,22 @@ async function main() {
     const ctx = await browser.newContext({
       viewport: { width: 442, height: 824 },
       deviceScaleFactor: Number(process.env.ORCA_DENSITY || 1),
-      locale: 'zh-CN',
+      locale: process.env.ORCA_TEST_ENGLISH ? 'en-US' : 'zh-CN',
     })
+    if (process.env.ORCA_TEST_ENGLISH === '1') {
+      await require('./english.cjs')(ctx, {
+        rpc,
+        hook,
+        shot,
+        render,
+        checkPresence,
+        handovers,
+        quoteIntoDraft,
+      })
+      assert.deepEqual(errors, [])
+      assert.deepEqual(requests, [])
+      return
+    }
     if (process.env.ORCA_TEST_APPBRIDGE) {
       await require('./bridge.cjs')(ctx, { rpc, hook, checkPresence })
       assert.deepEqual(errors, [])
@@ -477,7 +491,9 @@ async function stepWorkflow(p, loc) {
   await loc('#workTitle').hover()
   await loc('#hintbox').filter({ hasText: base.current.criterion }).waitFor()
   assert((await loc('#workTitle').getAttribute('aria-label')).includes('进行中'))
-  assert((await loc('#workTitle').getAttribute('aria-description')).includes(base.current.criterion))
+  assert(
+    (await loc('#workTitle').getAttribute('aria-description')).includes(base.current.criterion),
+  )
   await loc('#workTitle').click()
   await loc('[data-action=workForm][data-id=update]').waitFor()
   assert((await loc('#sheetBody').innerText()).includes(base.goal))
@@ -505,7 +521,10 @@ async function stepWorkflow(p, loc) {
   await p.mouse.move(1, 1)
   await loc('#sideMode').hover()
   await loc('#hintbox').filter({ hasText: '回到主任务' }).waitFor()
-  assert.equal(await loc('#workBar').getByRole('button', { name: '回到协作', exact: true }).count(), 1)
+  assert.equal(
+    await loc('#workBar').getByRole('button', { name: '回到协作', exact: true }).count(),
+    1,
+  )
   assert.equal(await loc('#text').inputValue(), '')
   assert.equal(await loc('.post').count(), 0)
   await shot(p, 'work-aside')

@@ -66,8 +66,8 @@ final class Agent: NSObject, NSApplicationDelegate, NSMenuDelegate {
             statusURL = cache.appendingPathComponent("status.json")
         }
         header = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        header.button?.image = NSImage(systemSymbolName: "quote.bubble", accessibilityDescription: "Orca 选中提问")
-        header.button?.toolTip = "Orca 选中提问"
+        header.button?.image = NSImage(systemSymbolName: "quote.bubble", accessibilityDescription: localText("Orca 选中提问", "Ask in Orca"))
+        header.button?.toolTip = localText("Orca 选中提问", "Ask in Orca")
         let menu = NSMenu()
         menu.delegate = self
         header.menu = menu
@@ -125,29 +125,29 @@ final class Agent: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.isEnabled = action != nil
             menu.addItem(item)
         }
-        add("Orca 选中提问")
-        if !trusted { add("等待辅助功能授权") }
-        else if !enabled { add("已暂停") }
-        else if signatureRejected { add("无法核对当前 Codex 的签名") }
-        else { add("选中文字后，点击菜单旁的 Orca 按钮") }
+        add(localText("Orca 选中提问", "Ask in Orca"))
+        if !trusted { add(localText("等待辅助功能授权", "Waiting for Accessibility access")) }
+        else if !enabled { add(localText("已暂停", "Paused")) }
+        else if signatureRejected { add(localText("无法核对当前 Codex 的签名", "Couldn’t verify the Codex signature")) }
+        else { add(localText("选中文字后，点击菜单旁的 Orca 按钮", "Select text in Codex, then click Ask in Orca")) }
         menu.addItem(.separator())
-        add(enabled ? "暂停选中提问" : "恢复选中提问", #selector(toggle))
-        add("贴合原菜单", #selector(toggleJoined))
+        add(enabled ? localText("暂停选中提问", "Pause Ask in Orca") : localText("恢复选中提问", "Resume Ask in Orca"), #selector(toggle))
+        add(localText("贴合原菜单", "Join Selection Menu"), #selector(toggleJoined))
         menu.items.last?.state = button.joined ? .on : .off
-        let theme = NSMenu(title:"外观")
-        for (title, key) in [("跟随系统","auto"),("浅色","light"),("深色","dark")] {
+        let theme = NSMenu(title:localText("外观", "Appearance"))
+        for (title, key) in [(localText("跟随系统", "System"),"auto"),(localText("浅色", "Light"),"light"),(localText("深色", "Dark"),"dark")] {
             let item = NSMenuItem(title: title, action: #selector(chooseMode(_:)), keyEquivalent: "")
             item.representedObject = key
             item.target = self
             item.state = appearanceChoice == key ? .on : .off
             theme.addItem(item)
         }
-        let style = NSMenuItem(title: "外观", action: nil, keyEquivalent: "")
+        let style = NSMenuItem(title: localText("外观", "Appearance"), action: nil, keyEquivalent: "")
         style.submenu = theme
         menu.addItem(style)
-        add("辅助功能设置…", #selector(settings))
+        add(localText("辅助功能设置…", "Accessibility Settings…"), #selector(settings))
         menu.addItem(.separator())
-        add("退出 Orca 选中提问", #selector(quit))
+        add(localText("退出 Orca 选中提问", "Quit Ask in Orca"), #selector(quit))
     }
     // A single overwritten, local status receipt. No message, selection, path,
     // window title, coordinates, timestamps, event history, or content hashes.
@@ -316,7 +316,7 @@ final class Agent: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 guard token == self.generation, self.isCurrent(source), AXIsProcessTrusted() else { self.busy = false; return }
                 guard let text else { self.finish(.noSelection,token:token); return }
                 let tool = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".codex/skills/gemini-collab/scripts/panel.py")
-                self.button.notice("正在加入草稿…")
+                self.button.notice(draftNotice)
                 self.queue.async {
                     let result = DraftBridge.deliver(text, to:tool)
                     DispatchQueue.main.async { self.finish(result, token:token) }

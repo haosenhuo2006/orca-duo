@@ -44,16 +44,24 @@ function rolePlan(text, choice) {
 }
 function roleName(t) {
   return (
-    routing.limits[t?.boundary] ||
-    (t?.role === 'peer' ? '一起分析' : routing.labels[t?.role]) ||
-    '协作'
+    tr(routing.limits[t?.boundary]) ||
+    (t?.role === 'peer' ? tr('一起分析') : tr(routing.labels[t?.role])) ||
+    tr('协作')
   )
 }
 function nextAction(t) {
-  return routing.handoff[t?.boundary] || routing.next[t?.role] || routing.next.peer
+  return tr(routing.handoff[t?.boundary] || routing.next[t?.role] || routing.next.peer)
 }
 function relayText(id) {
   const turn = data.posts.find((t) => t.id === id)
+  if (document.documentElement.lang === 'en')
+    return (
+      'Please verify Gemini reply ' +
+      id +
+      '. ' +
+      nextAction(turn).replace(/^./, (c) => c.toUpperCase()) +
+      '. Report back in the Gemini panel.'
+    )
   return '请核验本对话的 Gemini 回复 ' + id + '。' + nextAction(turn) + '，把结论同步到协作面板。'
 }
 function showRole() {
@@ -62,38 +70,39 @@ function showRole() {
   const plan = rolePlan($('text').value, choice)
   const auto = choice === 'peer'
   const label =
-    plan.boundary || (auto && plan.role !== 'peer') ? roleName(plan) : routing.labels[choice]
+    plan.boundary || (auto && plan.role !== 'peer') ? roleName(plan) : tr(routing.labels[choice])
   const el = $('roleButton')
-  const picked = auto && label !== routing.labels.peer
+  const picked = auto && label !== tr(routing.labels.peer)
   const signature = [label, picked].join('/')
   if (el.dataset.plan !== signature) {
     el.innerHTML =
       (picked ? ico('Sparkles') : '') + '<span>' + esc(label) + '</span>' + ico('ChevronDown')
     el.dataset.plan = signature
   }
-  el.title =
-    (manualRole ? '仅本轮 · ' : '') +
-    routing.labels[choice] +
-    (label === routing.labels[choice] ? '' : ' · ' + label) +
-    '。Codex 会' +
-    nextAction(plan) +
-    '。'
-  el.setAttribute('aria-label', el.title)
+  setButtonHint(
+    el,
+    (manualRole ? tr('仅本轮 · ') : '') +
+      tr(routing.labels[choice]) +
+      (label === tr(routing.labels[choice]) ? '' : ' · ' + label) +
+      tr('。Codex 会') +
+      nextAction(plan) +
+      tr('。'),
+  )
 }
 function writingModelSheet() {
   const id = data.project.writingModel
   let html =
-    hint('仅用于本项目的文字主笔和轻润色。其他分工仍用项目模型。选择立即保存，不发送提问。') +
+    hint(tr('仅用于本项目的文字主笔和轻润色。其他分工仍用项目模型。选择立即保存，不发送提问。')) +
     pick(
       'pinWriting',
       'ArrowRightLeft',
-      '跟随项目模型',
-      shortModel(projectModel()) || '未选择',
+      tr('跟随项目模型'),
+      shortModel(projectModel()) || tr('未选择'),
       '',
       !id,
     )
   if (id && !catalog.models.some((m) => m.id === id))
-    html += hint('原选型号 ' + id + ' 目前不可用，已暂停使用此型号发起提问。')
+    html += hint(tr('原选型号 ') + id + tr(' 目前不可用，已暂停使用此型号发起提问。'))
   for (const family of new Set(catalog.models.map((m) => m.family))) {
     const items = catalog.models
       .filter((m) => m.family === family)
@@ -114,13 +123,13 @@ function writingModelSheet() {
             '" aria-pressed="' +
             (m.id === id) +
             '">' +
-            esc(levels[m.effort] || m.effort || '默认') +
+            esc(levels[m.effort] || m.effort || tr('默认')) +
             '</button>',
         )
         .join('') +
       '</div>'
   }
-  openModal('writingModel', '写作专用型号', html, btn('dismiss', '完成', '', 'primary'))
+  openModal('writingModel', tr('写作专用型号'), html, btn('dismiss', tr('完成'), '', 'primary'))
 }
 async function pinWriting(id) {
   if (formMode !== 'writingModel' || approving) return
@@ -131,7 +140,7 @@ async function pinWriting(id) {
     await prefs({ writingModel: id })
     if (epoch !== modalEpoch) return
     $('sheet').close()
-    toast(id ? '写作时使用 ' + shortModel(id) : '写作跟随项目模型')
+    toast(id ? tr('写作时使用 ') + shortModel(id) : tr('写作跟随项目模型'))
   } finally {
     buttons.forEach((el) => (el.disabled = false))
   }
@@ -154,15 +163,17 @@ function roleMenu(refresh = false) {
     general: 'MessagesSquare',
   }
   let content = approving
-    ? menuTitle('仅调整这次提问')
-    : '<div class="levelRow" role="group" aria-label="分工生效范围">' +
-      menuOption('roleScope', '仅本轮', '', 'turn', once) +
-      menuOption('roleScope', '此项目', '', 'project', !once) +
+    ? menuTitle(tr('仅调整这次提问'))
+    : '<div class="levelRow" role="group" aria-label="' +
+      tr('分工生效范围') +
+      '">' +
+      menuOption('roleScope', tr('仅本轮'), '', 'turn', once) +
+      menuOption('roleScope', tr('此项目'), '', 'project', !once) +
       '</div>'
   for (const [id, label] of Object.entries(routing.labels)) {
     if (id === 'writer' || id === 'review') content += menuDivider
-    const detail = id === 'peer' && pick ? '本轮 · ' + roleName(plan) : routing.help[id]
-    content += menuOption('setRole', label, icons[id], id, id === choice, '', detail)
+    const detail = id === 'peer' && pick ? tr('本轮 · ') + roleName(plan) : tr(routing.help[id])
+    content += menuOption('setRole', tr(label), icons[id], id, id === choice, '', detail)
   }
   showMenu('roleMenu', $('roleButton'), content, refresh)
   const sel = refresh

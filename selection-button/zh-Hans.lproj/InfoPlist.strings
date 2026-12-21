@@ -1,0 +1,3 @@
+"CFBundleName" = "Orca 选中提问";
+"CFBundleDisplayName" = "Orca 选中提问";
+"NSAccessibilityUsageDescription" = "仅在 Codex 前台定位选区菜单。点击「在 Orca 协作中提问」后，读取选区并放入本机草稿。";

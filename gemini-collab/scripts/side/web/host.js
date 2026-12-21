@@ -68,15 +68,15 @@ const hostApp = (() => {
   }
   function label() {
     return context.displayMode === 'inline'
-      ? '会话内嵌卡片'
+      ? tr('会话内嵌卡片')
       : context.displayMode === 'fullscreen'
-        ? '会话侧栏'
-        : '会话面板'
+        ? tr('会话侧栏')
+        : tr('会话面板')
   }
   async function expand() {
     if (context.displayMode !== 'inline') return
     const response = await call('ui/request-display-mode', { mode: 'fullscreen' }, 9000)
-    if (response.mode !== 'fullscreen') throw Error('宿主暂时无法展开面板。')
+    if (response.mode !== 'fullscreen') throw Error(tr('宿主暂时无法展开面板。'))
     appearance({ displayMode: response.mode })
   }
   let index = 0,
@@ -98,7 +98,7 @@ const hostApp = (() => {
       const id = ++index
       const timer = setTimeout(() => {
         pending.delete(id)
-        reject(Error('Codex 未响应此操作，请检查面板连接。'))
+        reject(Error(tr('Codex 未响应此操作，请检查面板连接。')))
       }, timeout)
       pending.set(id, { resolve, reject, timer })
       post({ id, method, params })
@@ -106,6 +106,10 @@ const hostApp = (() => {
   }
   function appearance(next) {
     context = { ...context, ...next }
+    if (typeof next.locale === 'string' && next.locale !== hostLocale) {
+      hostLocale = next.locale
+      refreshLanguage()
+    }
     const root = document.documentElement
     if (['light', 'dark'].includes(context.theme)) root.dataset.theme = context.theme
     for (const [name, value] of Object.entries(context.styles?.variables || {})) {
@@ -132,7 +136,7 @@ const hostApp = (() => {
       receive(auth)
     }
     if (result?.isError && !instance)
-      receive({ error: result.content?.[0]?.text || '无法关联对话。' })
+      receive({ error: result.content?.[0]?.text || tr('无法关联对话。') })
   }
   window.addEventListener('message', (event) => {
     if (
@@ -148,7 +152,7 @@ const hostApp = (() => {
       if (!origin) origin = event.origin
       clearTimeout(item.timer)
       pending.delete(msg.id)
-      if (msg.error) item.reject(Error(msg.error.message || 'Codex 暂未提供此功能。'))
+      if (msg.error) item.reject(Error(msg.error.message || tr('Codex 暂未提供此功能。')))
       else item.resolve(msg.result || {})
     } else if (msg.method === 'ui/notifications/tool-result') accept(msg.params)
     else if (msg.method === 'ui/notifications/host-context-changed') appearance(msg.params || {})
@@ -162,14 +166,14 @@ const hostApp = (() => {
     const init = await call(
       'ui/initialize',
       {
-        appInfo: { name: 'orca-duo', version: '3.6.0' },
+        appInfo: { name: 'orca-duo', version: '3.7.0' },
         appCapabilities: { availableDisplayModes: ['fullscreen', 'inline'] },
         protocolVersion: '2026-01-26',
       },
       16000,
     )
     if (!init.hostInfo || !init.protocolVersion)
-      throw Error('未能确认宿主协议，请从 Codex 对话重新打开。')
+      throw Error(tr('未能确认宿主协议，请从 Codex 对话重新打开。'))
     const agent = String(init.hostInfo.name || '').toLowerCase()
     host = agent.includes('codex')
       ? 'codex'
@@ -187,7 +191,7 @@ const hostApp = (() => {
       new Promise((resolve) => setTimeout(resolve, 12000)),
     ])
     if (!a || a.error)
-      throw Error(a?.error || '暂未收到当前对话，请在 Codex 内重新打开 Gemini 协作。')
+      throw Error(a?.error || tr('暂未收到当前对话，请在 Codex 内重新打开 Gemini 协作。'))
     return a
   }
   async function renew() {
@@ -196,7 +200,7 @@ const hostApp = (() => {
       const r = await call('tools/call', { name: 'gemini', arguments: {} }, 20000)
       const next = r._meta?.orca
       if (!next || next.room !== instance.room || !next.handle)
-        throw Error('当前对话已改变，请重新打开协作面板。')
+        throw Error(tr('当前对话已改变，请重新打开协作面板。'))
       instance = next
     })().finally(() => {
       renewing = null
@@ -204,7 +208,7 @@ const hostApp = (() => {
     return renewing
   }
   async function api(op, args, again = true) {
-    if (!instance) throw Error('请重新关联当前对话。')
+    if (!instance) throw Error(tr('请重新关联当前对话。'))
     if (op === 'state') args = { ...args, presence: presence() }
     const name = reads.has(op)
       ? 'panel_read'
@@ -220,7 +224,7 @@ const hostApp = (() => {
       arguments: { op, args, handle: instance.handle },
     })
     if (result.isError) {
-      const msg = result.content?.[0]?.text || '操作未完成。'
+      const msg = result.content?.[0]?.text || tr('操作未完成。')
       if (op === 'state' && again && /连接已过期|面板服务不可用/.test(msg)) {
         await renew()
         return api(op, args, false)
@@ -229,7 +233,7 @@ const hostApp = (() => {
     }
     const data = result._meta?.orca
     if (!data || !Object.hasOwn(data, 'value'))
-      throw Error('Codex 未返回面板数据，请从主对话重新打开。')
+      throw Error(tr('Codex 未返回面板数据，请从主对话重新打开。'))
     return data.value
   }
   function canDraft() {
@@ -239,11 +243,11 @@ const hostApp = (() => {
     return connected && (canDraft() || !!caps.message?.text)
   }
   async function relay(text, send = false) {
-    if (!(send ? canSend() : canDraft())) throw Error('此版本暂不支持直接回传。')
+    if (!(send ? canSend() : canDraft())) throw Error(tr('此版本暂不支持直接回传。'))
     const params = { role: 'user', content: [{ type: 'text', text }] }
     if (canDraft()) params._meta = { 'openai/message': { target: 'active', send } }
     const response = await call('ui/message', params, 16000)
-    if (response.isError) throw Error('主对话未接收这条消息。')
+    if (response.isError) throw Error(tr('主对话未接收这条消息。'))
   }
   return { api, boot, relay, canSend, canDraft, observe, label, expand }
 })()

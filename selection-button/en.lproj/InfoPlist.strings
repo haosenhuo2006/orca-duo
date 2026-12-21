@@ -1,0 +1,3 @@
+"CFBundleName" = "Ask in Orca";
+"CFBundleDisplayName" = "Ask in Orca";
+"NSAccessibilityUsageDescription" = "Find the selection menu while Codex is active. Clicking Ask in Orca reads the selection into a local draft.";

@@ -104,7 +104,7 @@ def _client(timeout=14, *, paged=False):
             return send(sequence, method, params)
 
         hello = dict(
-            clientInfo=dict(name="orca_duo", title="Orca Duo", version="3.6.0")
+            clientInfo=dict(name="orca_duo", title="Orca Duo", version="3.7.0")
         )
         # Negotiated only for this short-lived local process. No config changes.
         if paged:

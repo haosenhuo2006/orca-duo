@@ -18,6 +18,7 @@ img{width:20px;height:20px;object-fit:contain}
 .grow{flex:1}
 aside{width:246px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:0 15px 14px;display:flex;flex-direction:column}
 .brand{height:75px;flex:none;font-size:19px;font-weight:650;letter-spacing:-.45px;padding:0 5px}.brand img{width:32px;height:32px}
+#projectHome{margin-bottom:8px}
 #new{justify-content:start;padding-left:12px}#new span{margin-left:auto}
 .search{border-radius:8px;margin:14px 0 12px;padding:7px 9px;color:var(--sub);background:var(--bg);border:1px solid var(--line)}
 .search:focus-within,.editor:focus-within{border-color:var(--ring)}
@@ -29,6 +30,7 @@ nav button{width:100%;flex-direction:column;align-items:stretch;gap:5px;padding:
 nav button.chosen{background:var(--select)}
 nav .title,.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 nav .row{font-size:11px;color:var(--sub);gap:6px}
+nav time{flex:none;margin-left:auto;font-variant-numeric:tabular-nums}
 .empty{padding:20px 10px;text-align:center;color:var(--sub);font-size:13px}
 .accounts{border-top:1px solid var(--line);margin-top:12px}
 .accounts .section{margin:8px 0 2px 5px}.accounts button{padding:4px}
@@ -55,7 +57,7 @@ h1{font-size:24px;letter-spacing:-.6px;line-height:1.4;font-weight:650;margin-bo
 .node{padding:9px 13px;background:var(--bg);border-radius:9px;border:1px solid var(--line);font-size:13px;line-height:20px;font-weight:550;box-shadow:0 1px 3px #00000008;white-space:nowrap}
 .node img,.node svg{width:18px;height:18px}.node small{color:var(--sub);font-weight:400;font-size:12px}
 .stack{display:grid;gap:10px}
-.link{width:clamp(28px,5vw,76px);height:72px;color:var(--ring);flex-shrink:1}
+.link{width:clamp(28px,5vw,76px);min-width:24px;height:72px;color:var(--ring);flex-shrink:1}
 .flowinfo{border-top:1px solid var(--line);padding:11px 15px;font-size:12px;color:var(--sub);flex-wrap:wrap}
 .flowinfo select{font-size:12px;color:var(--fg);max-width:220px}
 .editor{border:1px solid var(--line);border-radius:12px;margin-top:20px;box-shadow:0 2px 6px #00000005;overflow:hidden}
@@ -83,6 +85,7 @@ summary{cursor:pointer}details p{margin:8px 0;font-variant-numeric:tabular-nums}
 dialog{color:var(--fg);background:var(--bg);max-width:350px;border:1px solid var(--line);border-radius:14px;padding:22px}
 dialog p{margin:12px 0 20px;color:var(--sub)}dialog::backdrop{background:#0004}#erase{background:var(--err);color:white}
 @media(max-width:1000px){aside{width:208px}section{padding:24px} .node{padding:8px 9px}.modes button{font-size:12px;gap:5px}.flow{padding:12px}.flowinfo{gap:6px}.node small{display:none}.cards{gap:9px}.card .row{gap:6px}}
+@media(max-width:1160px){html:lang(en) .flow .node small{display:none}}
 
 button{transition:background .14s,color .14s,transform .14s}
 button.primary{border-radius:18px}

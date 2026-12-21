@@ -139,7 +139,7 @@ final class AskButton: NSButton {
         focusRingType = .none
         title = buttonTitle
         setAccessibilityLabel(buttonTitle)
-        setAccessibilityHelp("将主对话选区加入 Gemini 协作草稿，不自动发送")
+        setAccessibilityHelp(localText("将主对话选区加入 Gemini 协作草稿，不自动发送", "Quote the selection in your Gemini draft without sending it"))
         setButtonType(.momentaryChange)
     }
     required init?(coder: NSCoder) { fatalError() }

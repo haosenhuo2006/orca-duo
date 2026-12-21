@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import re
 
-VERSION = "3.6.0"
+VERSION = "3.7.0"
 HOME = Path.home()
 ROOT = Path(os.environ.get("DUO_DATA", HOME / "Library/Application Support/Orca Duo"))
 ACCESS = ROOT / "sidecar.json"

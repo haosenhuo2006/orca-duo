@@ -23,7 +23,7 @@ function draftBadge() {
     s = draftState
   el.hidden = !s?.warning
   el.textContent = s?.warning || ''
-  el.title = s?.conflict ? '查看草稿冲突' : '草稿仅保存在本机'
+  el.title = s?.conflict ? tr('查看草稿冲突') : tr('草稿仅保存在本机')
 }
 function useStored(s, d) {
   s.rev = d.revision || ''
@@ -70,15 +70,15 @@ async function loadDraft() {
         return
       }
       state.conflict = true
-      state.warning = '草稿冲突'
+      state.warning = tr('草稿冲突')
       draftBadge()
       return
     }
     if (d.body || d.attachments.length || old) useStored(state, d)
-    if (d.body || d.attachments.length) toast('已恢复本机草稿')
+    if (d.body || d.attachments.length) toast(tr('已恢复本机草稿'))
   } catch {
     if (state === draftState) {
-      state.warning = '草稿未同步'
+      state.warning = tr('草稿未同步')
       draftBadge()
     }
   }
@@ -112,7 +112,7 @@ async function flushDraft(s = draftState) {
     .then((r) => {
       if (r.conflict) {
         s.conflict = true
-        s.warning = '草稿冲突'
+        s.warning = tr('草稿冲突')
       } else {
         s.rev = r.revision
         if (seq === s.seq) s.dirty = false
@@ -120,7 +120,7 @@ async function flushDraft(s = draftState) {
       }
     })
     .catch(() => {
-      s.warning = '草稿未保存'
+      s.warning = tr('草稿未保存')
     })
     .finally(() => {
       s.pending = null
@@ -145,7 +145,7 @@ async function resolveDraft(action = '') {
   const state = draftState
   if (!state || !state.conflict) {
     await flushDraft()
-    if (state?.warning) toast('暂未保存，请检查连接以及草稿中是否含敏感信息。')
+    if (state?.warning) toast(tr('暂未保存，请检查连接以及草稿中是否含敏感信息。'))
     return
   }
   const d = await api('draft_read', { aside: asideMode })
@@ -166,12 +166,12 @@ async function resolveDraft(action = '') {
   }
   openModal(
     'draftConflict',
-    '两个窗口的草稿不同',
-    hint('为免覆盖其他窗口，已暂停自动保存。下面是本机上一次保存的内容。') +
-      raw(d.body || '没有文字') +
-      hint(d.attachments.length + ' 份材料'),
-    btn('restoreOther', '使用已保存的草稿', '', 'outline') +
-      btn('keepHere', '保留当前输入', '', 'primary'),
+    tr('两个窗口的草稿不同'),
+    hint(tr('为免覆盖其他窗口，已暂停自动保存。下面是本机上一次保存的内容。')) +
+      raw(d.body || tr('没有文字')) +
+      hint(d.attachments.length + tr(' 份材料')),
+    btn('restoreOther', tr('使用已保存的草稿'), '', 'outline') +
+      btn('keepHere', tr('保留当前输入'), '', 'primary'),
   )
 }
 window.addEventListener('pagehide', () => flushDraft())
@@ -193,24 +193,26 @@ function approxTokens(text) {
   return Math.max(1, Math.round(0.273 * ascii + 1.09 * ([...text].length - ascii) + 0.29 * marks))
 }
 function metric(n) {
-  return Number(n || 0).toLocaleString('zh-CN')
+  return Number(n || 0).toLocaleString(document.documentElement.lang)
 }
 function tokenLine(n, saved, history, materials) {
   const ratio = n / (n + (saved || 0))
   const part = [
-    history ? '历史约 ' + metric(history) : '',
-    materials ? '附件约 ' + metric(materials) : '',
+    history ? tr('历史约 ') + metric(history) : '',
+    materials ? tr('附件约 ') + metric(materials) : '',
   ].filter(Boolean)
   return (
-    '<div class="budget"><strong>约 ' +
+    '<div class="budget"><strong>' +
+    tr('约 ') +
     metric(n) +
     ' tokens</strong>' +
-    (saved ? '<span>已精简约 ' + metric(saved) + '</span>' : '') +
+    (saved ? '<span>' + tr('已精简约 ') + metric(saved) + '</span>' : '') +
     '</div>' +
     (saved ? '<progress max="100" value="' + Math.round(ratio * 100) + '"></progress>' : '') +
     hint(
-      (part.length ? part.join(' · ') + '。' : '') +
-        '仅估算上面选择的文本，不含 CLI 运行开销和模型回复。',
+      (part.length
+        ? part.join(' · ') + (document.documentElement.lang === 'en' ? '. ' : '。')
+        : '') + tr('仅估算上面选择的文本，不含 CLI 运行开销和模型回复。'),
     )
   )
 }

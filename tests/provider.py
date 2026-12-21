@@ -15,6 +15,7 @@ class Provider:
             if k in ("HOME", "USER", "LANG", "LOGNAME", "PATH", "TMPDIR", "SHELL")
         }
         self.env["CODEX_HOME"] = str(base / "home")
+        language = "en" if os.getenv("ORCA_TEST_ENGLISH") == "1" else "zh-CN"
         subprocess.run(
             [
                 "/usr/bin/python3",
@@ -22,11 +23,21 @@ class Provider:
                 str(Path(__file__).resolve().parents[1] / "install-plugin.py"),
                 "--test",
                 str(base),
+                "--language",
+                language,
             ],
             check=True,
             stdout=subprocess.DEVNULL,
             env=self.env,
         )
+        plugin = base / "local-plugin/plugins/orca-duo"
+        manifest = json.loads((plugin / ".codex-plugin/plugin.json").read_text())
+        server = json.loads((plugin / ".mcp.json").read_text())["mcpServers"]["orca"]
+        assert manifest["interface"]["displayName"] == (
+            "Gemini for Codex" if language == "en" else "Gemini 协作"
+        )
+        assert server["env"]["ORCA_LANGUAGE"] == language
+        assert server["env"]["DUO_DATA"] == str(base / "data")
         self.cli = cli
         self.set_rendering(True)
         flags = []
@@ -46,7 +57,7 @@ class Provider:
                 "clientInfo": {
                     "name": "orca_qa",
                     "title": "Orca Test",
-                    "version": "3.6.0",
+                    "version": "3.7.0",
                 },
                 "capabilities": {"experimentalApi": True},
             },
@@ -72,6 +83,7 @@ class Provider:
             raise RuntimeError(status["toolsError"][:240])
         assert status["pluginId"] == "orca-duo@orca-local"
         tool = status["tools"]["gemini"]
+        assert tool["title"] == ("Gemini" if language == "en" else "Gemini 协作")
         assert tool["_meta"]["openai/ui"]["entrypoints"] == [{"type": "thread"}]
         assert tool["_meta"]["openai/ui"]["preferredModelDisplayMode"] == "fullscreen"
         marker = status["tools"]["open_orcaduo"]["_meta"]

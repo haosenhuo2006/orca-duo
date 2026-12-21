@@ -8,7 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gemini-collab/scri
 stage = tempfile.TemporaryDirectory(prefix="orca-fixture-")
 base = Path(stage.name).resolve()
 os.environ["DUO_DATA"] = str(base / "data")
-root = base / "latent-lab"
+english = os.environ.get("ORCA_TEST_ENGLISH") == "1"
+root = base / ("checkout" if english else "latent-lab")
 root.mkdir()
 os.chdir(root)
 import native, duo, panel, compute
@@ -28,7 +29,11 @@ if os.getenv("ORCA_TEST_SERVER"):
     thread = provider.t
 sources.thread = lambda p, t: dict(
     thread=t,
-    title="检查 VAE 的损失函数" if t == thread else "测试数据管线",
+    title=(
+        ("Retry a checkout" if english else "检查 VAE 的损失函数")
+        if t == thread
+        else ("Delivery" if english else "测试数据管线")
+    ),
     lead="Codex",
     effort="High",
     updated=1700000000,
@@ -49,7 +54,11 @@ def sample_query(op, params):
         )
         for i, s in enumerate(
             [
-                "重建误差对像素求和，KL 项只对样本求平均。",
+                (
+                    "await retry(() => postOrder(cart))"
+                    if english
+                    else "重建误差对像素求和，KL 项只对样本求平均。"
+                ),
                 "图像变大后，误差如何变化？",
                 "只在本轮使用的引用。",
             ],
@@ -72,10 +81,17 @@ def sample_query(op, params):
 
 sources.app_query = sample_query
 
-sources.history = lambda p, t: [
-    dict(actor="你", text="我们来检查一下 VAE 的损失函数。"),
-    dict(actor="Codex", text="先对齐两个损失项的归一化方式。"),
-]
+sources.history = lambda p, t: (
+    [
+        dict(actor="你", text="Can we retry a timed-out checkout?"),
+        dict(actor="Codex", text="await retry(() => postOrder(cart))"),
+    ]
+    if english
+    else [
+        dict(actor="你", text="我们来检查一下 VAE 的损失函数。"),
+        dict(actor="Codex", text="先对齐两个损失项的归一化方式。"),
+    ]
+)
 compute.usage = lambda: dict(balance=123.45, rate=0, active=0, checked=int(time.time()))
 models = agent.parse_catalog(
     "\n".join(
@@ -110,6 +126,22 @@ def worker(prompt, selected, output, tick):
     """Use the production stream writer. Only the external CLI is replaced."""
     output.accept(dict(event="init", init=dict(model=selected)))
     tick()
+    if english:
+        answer = "A 504 can arrive after the order is saved. Retrying may create a second order.\n\nReuse **one idempotency key** per checkout and deduplicate on the server."
+        output.accept(
+            dict(
+                event="step_update",
+                step_update=dict(
+                    step_type="agent_response", text_delta=answer.split(". ")[0] + "."
+                ),
+            )
+        )
+        tick()
+        time.sleep(0.9)
+        output.accept(
+            dict(event="result", result=dict(status="SUCCESS", response=answer))
+        )
+        return output.final
     long_test = os.environ.get("ORCA_TEST_RENDERER") == "1"
     final = ""
     for i in range(40 if long_test else 1):
@@ -147,73 +179,93 @@ agent.refresh = cache
 agent.consult = worker
 store.init()
 cache()
-with store.db(True) as c:
-    pid = store.space(c, str(root), "生成模型 · 示例", "codex", 1)
-    for i, name in enumerate(
-        ["实验笔记", "论文阅读", "数据分析", "课程作业", "图像处理", "工具开发"]
-    ):
-        folder = base / ("project" + str(i))
-        folder.mkdir()
-        store.space(c, str(folder), name, "codex", i + 2)
-    rid = store.room(c, pid, thread, "检查 VAE 的损失函数", "Codex", "High")
-    for scope, items in [
-        (
-            "general",
-            [
-                ("answer", "表达方式", "先说结论，再说明依据。只在需要时补充推导。"),
-                (
-                    "examples",
-                    "讲解与例子",
-                    "先从一个具体例子开始，在推导中标出变量含义和张量形状。",
-                ),
-                ("checks", "核验结论", "把已验证结果和仍需实测的假设分开。"),
-                ("edits", "编辑原文", "只调整排版时，保留原文、公式和标点。"),
-            ],
-        ),
-        (
-            "project",
-            [("loss", "损失函数约定", "重建误差先按像素求和，再按样本求平均。")],
-        ),
-    ]:
-        memory.apply(
+if english:
+    with store.db(True) as c:
+        pid = store.space(c, str(root), "checkout", "codex", 1)
+        rid = store.room(c, pid, thread, "Retry a checkout", "Codex", "High")
+        store.progress.save(
             c,
-            pid,
+            rid,
             dict(
-                action="merge",
-                scope=scope,
-                revision=memory.summary(c, pid)["revision"],
-                items=[dict(id=k, label=l, text=t) for k, l, t in items],
+                revision=store.progress.read(c, rid)["revision"],
+                action="start",
+                title="Prevent duplicate orders",
+                criterion="Two attempts should create one order.",
             ),
-            trusted=True,
+            "codex",
         )
-q = dict(
-    body="请独立复核这两项损失。为什么我把图像分辨率调高后，KL 项几乎不起作用了？",
-    role="review",
-    attachments=[
+else:
+    with store.db(True) as c:
+        pid = store.space(c, str(root), "生成模型 · 示例", "codex", 1)
+        for i, name in enumerate(
+            ["实验笔记", "论文阅读", "数据分析", "课程作业", "图像处理", "工具开发"]
+        ):
+            folder = base / ("project" + str(i))
+            folder.mkdir()
+            store.space(c, str(folder), name, "codex", i + 2)
+        rid = store.room(c, pid, thread, "检查 VAE 的损失函数", "Codex", "High")
+        for scope, items in [
+            (
+                "general",
+                [
+                    (
+                        "answer",
+                        "表达方式",
+                        "先说结论，再说明依据。只在需要时补充推导。",
+                    ),
+                    (
+                        "examples",
+                        "讲解与例子",
+                        "先从一个具体例子开始，在推导中标出变量含义和张量形状。",
+                    ),
+                    ("checks", "核验结论", "把已验证结果和仍需实测的假设分开。"),
+                    ("edits", "编辑原文", "只调整排版时，保留原文、公式和标点。"),
+                ],
+            ),
+            (
+                "project",
+                [("loss", "损失函数约定", "重建误差先按像素求和，再按样本求平均。")],
+            ),
+        ]:
+            memory.apply(
+                c,
+                pid,
+                dict(
+                    action="merge",
+                    scope=scope,
+                    revision=memory.summary(c, pid)["revision"],
+                    items=[dict(id=k, label=l, text=t) for k, l, t in items],
+                ),
+                trusted=True,
+            )
+    q = dict(
+        body="请独立复核这两项损失。为什么我把图像分辨率调高后，KL 项几乎不起作用了？",
+        role="review",
+        attachments=[
+            dict(
+                name="train.py · 42–56 行",
+                text="recon = (x - y).square().sum() / batch_size\nkl = kl_per_sample.mean()",
+            )
+        ],
+    )
+    req, _ = store.create(rid, q, "codex", model, names)
+    store.finish(
+        rid,
+        req["id"],
+        "done",
+        "**两项损失的尺度变了。** 重建误差对像素求和，KL 项只对样本求平均。\n\n如果把 $28 \\times 28$ 改成 $56 \\times 56$，像素数变为原来的 4 倍。假设每个像素的平均误差不变，重建项也会变为原来的 4 倍。\n\n建议先记录每个样本的两项损失，再决定是否调整权重。",
+        actual=model,
+        usage={"total_tokens": 453},
+    )
+    with store.db(True) as c:
+        c.execute("UPDATE turns_v2 SET created=created-16,started=started-16")
+    store.note(
+        rid,
         dict(
-            name="train.py · 42–56 行",
-            text="recon = (x - y).square().sum() / batch_size\nkl = kl_per_sample.mean()",
-        )
-    ],
-)
-req, _ = store.create(rid, q, "codex", model, names)
-store.finish(
-    rid,
-    req["id"],
-    "done",
-    "**两项损失的尺度变了。** 重建误差对像素求和，KL 项只对样本求平均。\n\n如果把 $28 \\times 28$ 改成 $56 \\times 56$，像素数变为原来的 4 倍。假设每个像素的平均误差不变，重建项也会变为原来的 4 倍。\n\n建议先记录每个样本的两项损失，再决定是否调整权重。",
-    actual=model,
-    usage={"total_tokens": 453},
-)
-with store.db(True) as c:
-    c.execute("UPDATE turns_v2 SET created=created-16,started=started-16")
-store.note(
-    rid,
-    dict(
-        body="我用固定误差的两组张量验证了这个比例。下一步会统一记录每像素的重建误差，保留原始损失用于训练。",
-        ref=req["id"],
-    ),
-)
+            body="我用固定误差的两组张量验证了这个比例。下一步会统一记录每像素的重建误差，保留原始损失用于训练。",
+            ref=req["id"],
+        ),
+    )
 runner = threading.Thread(target=service.run, daemon=True)
 runner.start()
 for _ in range(150):

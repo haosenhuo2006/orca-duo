@@ -1,4 +1,6 @@
-# Orca 选中提问 1.1
+# Orca 选中提问 1.2 · Ask in Orca
+
+Select a passage in a Codex reply and choose **Ask in Orca**. With one active Gemini panel, the quote goes into that thread’s local draft. Check it before sending. The helper follows the macOS language, independently of the panel setting. See the [build instructions](../README.md#quick-start).
 
 在 Codex 主对话选中文字，点第三项「在 Orca 协作中提问」，即可把选区放进本机的 Gemini 草稿。你可以继续加引用、写问题或移除引用。只有你点发送才会提交。
 
@@ -29,11 +31,12 @@
 
 ## 从源码构建
 
-需要 Apple Silicon、macOS 13 或更高版本、Xcode 命令行工具和已经安装的 Orca Duo 3.6 本机协作服务。引用进度说明需使用含 `side/polling.py` 的 3.6 性能更新版。进入此目录运行如下命令。目标文件夹应为新目录，避免覆盖已有副本。
+需要 Apple Silicon、macOS 13 或更高版本和 Xcode 命令行工具。使用选区按钮时请安装配套的 Orca Duo 3.7 本机服务。构建和测试可直接使用仓库源码。按钮语言跟随 macOS，面板可按项目单独选择。进入此目录运行如下命令。目标文件夹应为新目录，避免覆盖已有副本。
 
 ```sh
 /bin/bash build.sh "$PWD/build"
-/usr/bin/python3 -I Tests/check.py "$PWD/test-output"
+/usr/bin/python3 -I Tests/check.py "$PWD/test-output/zh" zh-Hans
+/usr/bin/python3 -I Tests/check.py "$PWD/test-output/en" en
 ```
 
 构建使用本机临时签名，未经过 Apple 公证。更新二进制后系统可能要求重新授权。测试在临时目录启动本机回环服务和独立数据库，使用构造的对话，校验桌面控件、签名筛选、原文核对和重复点击。预览中的前两个按钮为示意，第三个取自程序的实际控件。

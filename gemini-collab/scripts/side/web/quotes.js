@@ -3,31 +3,41 @@
 const blankQuotes = () => ({ revision: '', items: [] })
 let quoteState = blankQuotes(),
   quoteBusy = false
-const quoteHint =
-  '在主对话选中文字，点「引用」后发「给 Gemini」，或把选中文字拖到这里。Mac 的「服务」菜单也可选「引用到 Gemini」。引用只加入草稿。'
+const quoteHint = () =>
+  tr(
+    '在主对话选中文字，点「引用」后发「给 Gemini」，或把选中文字拖到这里。Mac 的「服务」菜单也可选「引用到 Gemini」。引用只加入草稿。',
+  )
 
 function quoteFiles() {
   if (approving || asideMode) return []
-  return quoteState.items.map(({ text }) => ({ name: '主对话引用', text }))
+  return quoteState.items.map(({ text }) => ({ name: tr('主对话引用'), text }))
 }
 function drawQuotes() {
   const list = $('quoteList')
   list.hidden = !!approving || asideMode
-  if (list.dataset.revision === quoteState.revision) return
+  if (
+    list.dataset.revision === quoteState.revision &&
+    list.dataset.lang === document.documentElement.lang
+  )
+    return
+  list.dataset.lang = document.documentElement.lang
   list.dataset.revision = quoteState.revision
   list.innerHTML = quoteState.items
     .map(
       ({ id, text }, i) =>
         '<div class="quoteRow"><button class="quoteBody" data-action="editQuote" data-id="' +
         esc(id) +
-        '" title="查看或编辑引用">' +
-        '<span class="quoteOrigin">主对话' +
+        '" title="' +
+        tr('查看或编辑引用') +
+        '">' +
+        '<span class="quoteOrigin">' +
+        tr('主对话') +
         (quoteState.items.length > 1 ? ' · ' + (i + 1) : '') +
         '</span>' +
         '<span class="clip" dir="auto">' +
         esc(text.trim().slice(0, 360).replace(/\s+/g, ' ')) +
         '</span></button>' +
-        btn('removeQuote', '', 'X', 'quoteRemove', '移除第 ' + (i + 1) + ' 段引用', id) +
+        btn('removeQuote', '', 'X', 'quoteRemove', tr('移除第 ') + (i + 1) + tr(' 段引用'), id) +
         '</div>',
     )
     .join('')
@@ -38,12 +48,12 @@ function acceptQuotes(next, original) {
   quoteState = next
   if (!approving && !asideMode && formMode === 'preview' && previewProof && $('sheet').open) {
     $('sheetFooter').innerHTML =
-      btn('dismiss', '关闭', '', 'outline') + btn('preview', '重新预览', 'Eye', 'primary')
-    toast('引用已变化，请重新预览后再发送')
+      btn('dismiss', tr('关闭'), '', 'outline') + btn('preview', tr('重新预览'), 'Eye', 'primary')
+    toast(tr('引用已变化，请重新预览后再发送'))
   } else if (asideMode && next.items.length > original.items.length) {
-    toast('引用已放入协作草稿，切回本步即可查看')
+    toast(tr('引用已放入协作草稿，切回本步即可查看'))
   } else if (approving && next.items.length > original.items.length) {
-    toast('已放入你的草稿，当前待确认问题保持原样')
+    toast(tr('已放入你的草稿，当前待确认问题保持原样'))
   }
   return true
 }
@@ -56,7 +66,7 @@ async function updateQuote(change) {
   try {
     const next = await api('quote_update', change)
     if (key !== room) return false
-    if (next.added === 0) toast('草稿中已有这段引用')
+    if (next.added === 0) toast(tr('草稿中已有这段引用'))
     acceptQuotes(next, previous)
     return true
   } finally {
@@ -68,7 +78,7 @@ async function updateQuote(change) {
 function openQuote(id) {
   const item = quoteState.items.find((x) => x.id === id)
   if (!item || approving) return
-  editFile('主对话引用', item.text, 0, false, null, { id, revision: quoteState.revision })
+  editFile(tr('主对话引用'), item.text, 0, false, null, { id, revision: quoteState.revision })
 }
 function bindQuoteDrop() {
   let internal = false,
@@ -119,7 +129,7 @@ function bindQuoteDrop() {
     if (!text.trim()) return
     closeMenu()
     if (asideMode) {
-      attach('选中文字', text)
+      attach(tr('选中文字'), text)
       $('text').focus()
       return
     }

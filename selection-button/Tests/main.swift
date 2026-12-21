@@ -1,10 +1,13 @@
 import AppKit
 import Foundation
 signal(SIGPIPE, SIG_IGN)
-guard CommandLine.arguments.count == 3 else { fatalError("Run Tests/check.py") }
+guard [3,5].contains(CommandLine.arguments.count) else { fatalError("Run Tests/check.py") }
 let tool = URL(fileURLWithPath:CommandLine.arguments[1])
 let out = URL(fileURLWithPath:CommandLine.arguments[2])
 let _ = NSApplication.shared
+if CommandLine.arguments.count == 5 {
+    precondition((buttonTitle == "Ask in Orca") == CommandLine.arguments[4].hasPrefix("(en"))
+}
 func checkBridge() {
     var lease = AccessibilityBridge()
     var writes = [String]()
@@ -37,7 +40,7 @@ let right = simple.place(in:allowed(0,550))!
 precondition(right.minX == 281 && right.midY == 107)
 precondition(simple.place(in:allowed(-170,480))!.maxX == 40)
 precondition(simple.place(in:allowed(0,300))!.maxY == 86)
-precondition(simple.place(in:allowed(0,105)) == nil)
+precondition(simple.place(in:allowed(0, simple.contentWidth - 1)) == nil)
 precondition(simple.place(in:allowed(0,300), avoiding:CGRect(x:40,y:42,width:228,height:46))!.minY == 128)
 precondition(simple.place(in:allowed(0,550),joined:false)!.minX == 284)
 precondition(simple.attachment(of:right) == .right)
@@ -46,6 +49,7 @@ precondition(simple.attachment(of:simple.place(in:allowed(0,300))!) == .separate
 precondition(simple.font.pointSize == 16 && simple.separator == 1)
 precondition(SelectionBar(simple.right,simple.left) == nil)
 precondition(ActionLabel("在侧边聊天中提问") == .side && ActionLabel("添加到对话") == .add)
+precondition(ActionLabel("Add to chat") == .add)
 precondition(ActionLabel("Ask in side chat") == .side && ActionLabel(" 添加到对话里 ") == nil)
 for x in stride(from:-1000, through:1000, by:13) {
     for h in [19,24,30,34,40,50,70] {
@@ -68,7 +72,7 @@ for h in [19,24,30,34,40,50,70] {
     let bar = SelectionBar(a,b)!
     let position = bar.place(in:allowed(0,620))!
     panel.layout(position,bar:bar,edge:.right)
-    for message in Delivery.allCases.map(\.message) + ["正在加入草稿…",buttonTitle] {
+    for message in Delivery.allCases.map(\.message) + [draftNotice,buttonTitle] {
         panel.notice(message)
         let w = (message as NSString).size(withAttributes:[.font:bar.font]).width
         precondition(w <= bar.contentWidth - 8 && panel.frame.width == position.width, "feedback moved or clipped")
@@ -113,8 +117,8 @@ func preview(height: CGFloat, file: String) throws {
         native.paintPlate(old)
         native.rule.setFill()
         NSRect(x:x+96,y:y,width:1,height:height).fill()
-        native.paintLabel("添加到对话",in:NSRect(x:x,y:y,width:96,height:height),font:simple.font)
-        native.paintLabel("在侧边聊天中提问",in:NSRect(x:x+97,y:y,width:144,height:height),font:simple.font)
+        native.paintLabel(localText("添加到对话", "Add to chat"),in:NSRect(x:x,y:y,width:96,height:height),font:simple.font)
+        native.paintLabel(localText("在侧边聊天中提问", "Ask in side chat"),in:NSRect(x:x+97,y:y,width:144,height:height),font:simple.font)
         panel.appearance = NSAppearance(named:dark ? .darkAqua : .aqua)
         panel.layout(nb,bar:simple,edge:.right)
         precondition(panel.ask.style.dark == dark)
@@ -132,21 +136,22 @@ func preview(height: CGFloat, file: String) throws {
         precondition(first == second && first[4] == first[5] && first[4] != first[3])
         func glyphRows(_ divider:Int) -> [Int] {
             (10..<57).filter { y in
-                (16..<50).contains { x in
+                // Sample the full shared “Ask” prefix. Its horizontal inset varies by label width.
+                (16..<(buttonTitle == "Ask in Orca" ? 100 : 50)).contains { x in
                     let level = gray(divider+x,top+y)
                     return dark ? level > 103 : level < 195
                 }
             }
         }
         let nativeGlyph = glyphRows(s1), orcaGlyph = glyphRows(s2)
-        precondition(!nativeGlyph.isEmpty && nativeGlyph == orcaGlyph, "vertical type mismatch")
+        precondition(!nativeGlyph.isEmpty && nativeGlyph == orcaGlyph, "vertical type mismatch \(nativeGlyph) vs \(orcaGlyph)")
         let bottom = Int(height*2)
         for row in [-2,-1,0,bottom-1,bottom,bottom+1,bottom+10] {
             let band = (s2-32...s2-2).map { gray($0,top+row) }
             precondition(band.max()! - band.min()! < 11, "discontinuity at seam")
         }
         print(dark ? "dark" : "light", height, "dividers match", first[4], "ink rows", nativeGlyph.first!,nativeGlyph.last!)
-        let selected = "选中这句话" as NSString
+        let selected = localText("选中这句话", "Select this line") as NSString
         let attrs:[NSAttributedString.Key:Any] = [.font:simple.font,.foregroundColor:native.foreground]
         let size = selected.size(withAttributes:attrs)
         let pos = NSPoint(x:x+72,y:area.minY+9)

@@ -2,17 +2,19 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleIdentifier</key><string>local.orca.duo.quote</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleLocalizations</key><array><string>en</string><string>zh-Hans</string></array>
+<key>CFBundleIdentifier</key><string>local.orca.duo.quote</string>
   <key>CFBundleName</key><string>Orca Gemini Quote</string>
   <key>CFBundleExecutable</key><string>OrcaGeminiQuote</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleVersion</key><string>2</string>
-  <key>CFBundleShortVersionString</key><string>3.6.0</string>
+  <key>CFBundleVersion</key><string>3</string>
+  <key>CFBundleShortVersionString</key><string>3.7.0</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSBackgroundOnly</key><true/>
   <key>NSServices</key>
   <array><dict>
-    <key>NSMenuItem</key><dict><key>default</key><string>引用到 Gemini</string></dict>
+    <key>NSMenuItem</key><dict><key>default</key><string>Quote in Gemini</string><key>English</key><string>Quote in Gemini</string><key>Chinese</key><string>引用到 Gemini</string><key>zh-Hans</key><string>引用到 Gemini</string></dict>
     <key>NSMessage</key><string>quoteToGemini</string>
     <key>NSPortName</key><string>OrcaGeminiQuote</string>
     <key>NSRequiredContext</key><dict>
@@ -22,7 +24,7 @@
       <string>public.utf8-plain-text</string>
       <string>NSStringPboardType</string>
     </array>
-    <key>NSServiceDescription</key><string>将选中文字放入当前 Gemini 侧栏草稿，手动确认后才发送。</string>
+    <key>NSServiceDescription</key><string>Quote the selection in the current Gemini draft without sending it.</string>
     <key>NSTimeout</key><string>12000</string>
   </dict></array>
 </dict>

@@ -1,22 +1,29 @@
 <div align="center">
-<img src="ui/duo.svg" width="64" alt="">
+<img src="ui/duo.svg" width="52" alt="">
 <h1>Orca Duo</h1>
-<strong>Get a second opinion from Gemini inside Codex.</strong>
+<strong>Gemini reviews. Codex verifies.</strong>
 
-Let Codex make the change, Gemini challenge it, and Codex run the test.
+Get a second opinion on a line of code without leaving your Codex thread.
 
-[中文介绍](README.zh-CN.md) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Report a bug](https://github.com/haosenhuo2006/orca-duo/issues/new)
+[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Report a bug](https://github.com/haosenhuo2006/orca-duo/issues/new)
 
-<img src="docs/images/quote.png" width="31%" alt="Quote a Codex reply in a Gemini draft">
-<img src="docs/images/models.png" width="31%" alt="Pick the Gemini model and effort">
-<img src="docs/images/progress.png" width="31%" alt="Follow the current step and Codex verification">
+<a href="https://github.com/haosenhuo2006/orca-duo/releases/download/v3.7.0/orca-duo-30s.mp4">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/demo/poster.png">
+  <img width="100%" alt="In 30 seconds, quote a checkout retry, choose a Gemini model and hand a duplicate order risk back to Codex for a regression test." src="docs/demo/orca-duo.gif">
+</picture>
+</a>
 
-<sub>Example project · Chinese interface · Model availability depends on your account</sub>
+**[Download the 30s demo · 1080p MP4](https://github.com/haosenhuo2006/orca-duo/releases/download/v3.7.0/orca-duo-30s.mp4)** · [Transcript](docs/demo/README.md) · [Run the example](tests/checkout.cjs)
+
+<sub>Real Orca Duo panel · Example project and scripted replies · English and 简体中文</sub>
 </div>
 
 ## Try one review
 
-> I changed the retry logic. Ask Gemini to find a sequence of timeouts that could submit the same order twice. Show me the prompt first. Then write a regression test and tell me whether it fails.
+> Can this retry place two orders? Show me the prompt before asking Gemini. Then reproduce the failure and test the fix.
+
+In the demo, the server saves an order but the gateway times out. Retrying creates a second order. Run `node tests/checkout.cjs` to see what happens when the server recognizes the same checkout key on both attempts. The example runs offline.
 
 **You decide what Gemini sees.** Quote a paragraph, attach a diff, or choose a file. Preview the prompt and enable confirmation for Codex-initiated requests. Pick a model and reasoning effort for the project, or override them for a single question.
 
@@ -24,7 +31,7 @@ Let Codex make the change, Gemini challenge it, and Codex run the test.
 
 ## Quick start
 
-Tested on Apple Silicon. The optional Swift apps target macOS 13+. The plugin needs a signed-in Codex desktop client with local plugin support, Apple Command Line Tools, system Python 3.9+ and Antigravity CLI at `~/.local/bin/agy`. The UI is currently in Chinese.
+Tested on Apple Silicon. The optional Swift apps target macOS 13+. The plugin needs a signed-in Codex desktop client with local plugin support, Apple Command Line Tools, system Python 3.9+ and Antigravity CLI at `~/.local/bin/agy`.
 
 ```sh
 git clone https://github.com/haosenhuo2006/orca-duo.git
@@ -38,19 +45,23 @@ If the login check fails, run `~/.local/bin/agy login` first. The installer copi
 
 Reopen Codex, open a project, and ask **“Open Gemini collaboration for this thread”** or **「打开 Gemini 协作」**. Pick a model in the footer. Try the review prompt above with a sample diff.
 
+**Language**　The panel follows Codex or your browser. Choose **… → Language → English** (中文界面 **… → 语言 → English**) to override it for this project. Messages, drafts, quotes and memories keep their original wording. The installer uses the Mac’s language for plugin labels. Use `install-plugin.py --language en` on the install line above to pin those labels to English.
+
 Native rendering depends on the host build. If the sidebar is missing, ask **“Open the Gemini panel in a compatibility tab.”** The experimental `enable_mcp_apps` flag affects all MCP apps. The optional desktop window and selection helper can be built separately.
 
 <details>
 <summary>Build the optional macOS apps</summary>
 
 ```sh
-./build.sh "$PWD/build"
-bash selection-button/build.sh "$PWD/build"
+build_dir="$(mktemp -d)"
+./build.sh "$build_dir"
+bash selection-button/build.sh "$build_dir"
+open "$build_dir"
 ```
 
-Open the apps from `build/`. They use local ad hoc signing. The optional selection helper needs macOS Accessibility permission. Open the target sidebar first, then select text in Codex and click **在 Orca 协作中提问**. The selection goes into a local draft. Review it before sending.
+Move the apps you want to Applications. They use local ad hoc signing. The optional selection helper needs macOS Accessibility permission and follows your Mac’s language. Open the target sidebar first, then select text in Codex and click **Ask in Orca**. The selection goes into a local draft. Review it before sending.
 
-<img src="docs/images/selection.png" width="454" alt="Light and dark previews of the optional selection overlay">
+<img src="docs/images/selection-en.png" width="454" alt="Ask in Orca next to the selection menu in light and dark mode">
 
 The third button is a separate AppKit overlay. The first two buttons in this preview are a reference rendering. [Helper guide](selection-button/README.md)
 

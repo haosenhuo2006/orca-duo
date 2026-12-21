@@ -177,8 +177,38 @@ def select(body, choice):
     return min(matches, key=lambda pair: (pair[0] == "explain", pair[1]))[0], ""
 
 
-def brief(role, limit):
+# The choice/limit keys stay identical across locales. Only the prompt wrapper changes.
+_EN_BRIEFS = {
+    "peer": "Work through the problem together. Give evidence for your recommendations and state what still needs to be checked in the project.",
+    "writer": (
+        "Write a first draft directly for the intended reader. Match the occasion, relationship, voice and degree of uncertainty. "
+        "Unless asked otherwise, give one usable version without commentary, headings or a preamble. "
+        "Use only the details provided. Make no new promises, infer no feelings and invent no experiences. "
+        "Make spoken text easy to say aloud. Preserve figures, units, terms, conditions and uncertainty. "
+        "Mark essential missing facts and never claim a message was sent."
+    ),
+    "editor": (
+        "Edit lightly for the intended reader. Keep natural sentences and only address awkward or ambiguous phrasing. "
+        "Preserve first person, voice, pauses, opinions, uncertainty, figures, formulas and quotations. "
+        "Avoid clichés and inflated or mechanical phrasing. Return only the edited text unless asked for feedback alone."
+    ),
+    "explain": "Start where the learner got stuck. Reuse their example and notation. If needed, show a small calculation and map it to the definition, formula or code. Change one angle and keep the reasoning at the requested depth.",
+    "review": "Review the supplied material independently. Identify consequential mistakes, omissions and hidden assumptions. Point to the specific step and give a minimal test with an expected result. Check boundaries and failure paths. Separate observation, inference and causation. State uncertainty or say if you found no material issue.",
+    "challenge": "Give a small, verifiable counterexample or alternative hypothesis. Check the original conditions explicitly. Say if none qualifies. Suggest one observation or test that distinguishes the explanations.",
+    "independent": "Solve independently from this question alone. State assumptions and testable predictions. Do not assume another model’s answer.",
+    "general": "Work through the problem together. Give key evidence and state what Codex needs to verify in the project.",
+}
+_EN_LIMITS = {
+    "layout": "Change only the requested formatting. Keep the exact wording, punctuation, formulas and order. Do not edit, add or remove content.",
+    "step": "The user wants to do the work. Use the current example, give just one small hint or question for the next step and stop. Do not reveal the solution.",
+    "reader": "Give feedback only. As the intended reader, identify specific stumbling blocks and explain why they interrupt understanding. Do not rewrite or draft the text.",
+}
+
+
+def brief(role, limit, english=False):
     # Avoid contradictory instructions when, for example, the user explicitly asks for layout.
+    if english:
+        return _EN_LIMITS[limit] if limit else _EN_BRIEFS[role]
     if limit:
         return _LIMITS[limit][2]
     return ROLES[role]

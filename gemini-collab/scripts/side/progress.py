@@ -204,10 +204,19 @@ def save(c, rid, q, actor):
     return read(c, rid)
 
 
-def describe(work):
+def describe(work, english=False):
     current = work["current"]
     if not current or not current["share"]:
         return ""
+    if english:
+        lines = [
+            "[Current step, for reference]",
+            "Task · " + current["title"],
+            "Acceptance criteria · " + current["criterion"],
+        ]
+        if current["checkpoint"]:
+            lines.append("Verified · " + current["checkpoint"])
+        return "\n".join(lines)
     lines = [
         "【本步背景，仅供参考】",
         "正在做 · " + current["title"],

@@ -4,7 +4,7 @@ from pathlib import Path
 from contextlib import nullcontext
 sys.dont_write_bytecode = True
 src = Path(__file__).resolve().parents[1]
-installed = Path.home()/".codex/skills/gemini-collab/scripts"
+installed = src.parent/"gemini-collab/scripts"
 dest = Path(sys.argv[1]).resolve()
 dest.mkdir(exist_ok=True,parents=True)
 with tempfile.TemporaryDirectory(prefix="orca-selection-test-") as d:
@@ -53,7 +53,8 @@ with tempfile.TemporaryDirectory(prefix="orca-selection-test-") as d:
             hub.api(dict(op="state",quoteRev="",progressUI=True,
                 presence=dict(visible=True,mounted=True,mode="fullscreen",host="codex")),
                 False,room,False,ident)
-            sp.run([exe,installed/"panel.py",dest],check=True,timeout=22)
+            languages = ["-AppleLanguages", "(" + sys.argv[2] + ")"] if len(sys.argv) > 2 else []
+            sp.run([exe,installed/"panel.py",dest,*languages],check=True,timeout=35)
             s=store.snap(room,quote_rev="")
             assert [item["text"] for item in s["quotes"]["items"]]==[expected]
             assert not s["posts"]

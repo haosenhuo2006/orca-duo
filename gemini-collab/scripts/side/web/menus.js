@@ -5,7 +5,7 @@ let menuMode = '',
   menuRoom = '',
   computeInfo = null,
   tipTimer = 0
-const computeLabel = { colab: 'Colab 优先', local: '本地优先', ask: '每次询问' }
+const computeLabel = () => ({ colab: tr('Colab 优先'), local: tr('本地优先'), ask: tr('每次询问') })
 const menuDivider = '<hr>'
 const menuTitle = (text) => '<div class="menuTitle">' + esc(text) + '</div>'
 function menuOption(action, label, icon = '', id = '', chosen = false, suffix = '', detail = '') {
@@ -99,7 +99,7 @@ function modelMenu(refresh = false) {
   const bar =
     choices.length > 1
       ? menuDivider +
-        menuTitle('推理强度') +
+        menuTitle(tr('推理强度')) +
         '<div class="levelRow">' +
         choices
           .map((x) =>
@@ -110,30 +110,34 @@ function modelMenu(refresh = false) {
       : ''
   const busy = activeTurn()
   const caption =
-    (busy?.state === 'running' ? '下一轮 · ' : '') +
-    (approving ? '仅更改本轮草稿' : usesWritingModel() ? '此项目的写作专用型号' : '当前项目的模型')
+    (busy?.state === 'running' ? tr('下一轮 · ') : '') +
+    (approving
+      ? tr('仅更改本轮草稿')
+      : usesWritingModel()
+        ? tr('此项目的写作专用型号')
+        : tr('当前项目的模型'))
   showMenu(
     'modelMenu',
     $('model'),
     menuTitle(caption) +
-      (opts || menuTitle('暂无模型可选')) +
+      (opts || menuTitle(tr('暂无模型可选'))) +
       bar +
       menuDivider +
       (approving
         ? ''
         : actionItem(
             'writingModel',
-            '写作专用型号',
+            tr('写作专用型号'),
             'Pencil',
-            data.project.writingModel ? '已指定' : '跟随项目',
+            data.project.writingModel ? tr('已指定') : tr('跟随项目'),
           )) +
       actionItem(
         'modelInfo',
-        '模型与版本',
+        tr('模型与版本'),
         'Info',
         catalog.version?.match(/\d+\.\d+\.\d+/)?.[0] || '',
       ) +
-      actionItem('refresh', '刷新列表', 'RefreshCw'),
+      actionItem('refresh', tr('刷新列表'), 'RefreshCw'),
     refresh,
   )
 }
@@ -141,29 +145,40 @@ function moreMenu() {
   showMenu(
     'moreMenu',
     document.querySelector('[data-action=more]'),
-    actionItem('project', '项目上下文', 'Folder') +
-      actionItem('history', '主对话摘录', 'MessagesSquare') +
-      actionItem('memory', '记忆与偏好', 'BrainCircuit') +
-      actionItem('compute', '算力偏好', 'Cloud', computeLabel[computeInfo?.preference] || '') +
+    actionItem('project', tr('项目上下文'), 'Folder') +
+      actionItem('history', tr('主对话摘录'), 'MessagesSquare') +
+      actionItem('memory', tr('记忆与偏好'), 'BrainCircuit') +
+      actionItem(
+        'compute',
+        tr('算力偏好'),
+        'Cloud',
+        computeLabel()[computeInfo?.preference] || '',
+      ) +
       menuDivider +
-      actionItem('modelInfo', '模型与版本', 'SlidersHorizontal') +
-      actionItem('settings', '协作设置', 'Settings2') +
-      actionItem('help', '使用帮助', 'CircleHelp'),
+      actionItem('modelInfo', tr('模型与版本'), 'SlidersHorizontal') +
+      actionItem('settings', tr('协作设置'), 'Settings2') +
+      actionItem(
+        'language',
+        tr('语言'),
+        'Globe',
+        document.documentElement.lang === 'en' ? 'English' : '简体中文',
+      ) +
+      actionItem('help', tr('使用帮助'), 'CircleHelp'),
   )
 }
 function materialMenu() {
   showMenu(
     'materialMenu',
     document.querySelector('footer [data-action=add]'),
-    actionItem('history', '主对话摘录', 'MessagesSquare') +
-      actionItem('files', '项目文件', 'FolderOpen') +
-      (sourceInfo?.branch ? actionItem('changes', 'Git 修改', 'GitCompare') : '') +
-      (sourceInfo?.docs?.length ? actionItem('docs', '项目说明', 'BookOpen') : '') +
-      actionItem('brief', '项目摘要', 'NotebookPen') +
-      actionItem('memory', '记忆与偏好', 'BrainCircuit') +
+    actionItem('history', tr('主对话摘录'), 'MessagesSquare') +
+      actionItem('files', tr('项目文件'), 'FolderOpen') +
+      (sourceInfo?.branch ? actionItem('changes', tr('Git 修改'), 'GitCompare') : '') +
+      (sourceInfo?.docs?.length ? actionItem('docs', tr('项目说明'), 'BookOpen') : '') +
+      actionItem('brief', tr('项目摘要'), 'NotebookPen') +
+      actionItem('memory', tr('记忆与偏好'), 'BrainCircuit') +
       menuDivider +
-      actionItem('upload', '本机文件', 'Paperclip') +
-      actionItem('paste', '粘贴文本', 'ClipboardPaste'),
+      actionItem('upload', tr('本机文件'), 'Paperclip') +
+      actionItem('paste', tr('粘贴文本'), 'ClipboardPaste'),
   )
 }
 async function setFamily(id) {
@@ -182,6 +197,12 @@ async function readCompute(op = 'compute', args = {}) {
   const value = await api(op, args)
   if (room !== rid) return
   computeInfo = value
+  drawCompute()
+  return value
+}
+function drawCompute() {
+  const value = computeInfo
+  if (!value) return
   $('compute').innerHTML =
     ico(
       value.preference === 'local'
@@ -189,27 +210,26 @@ async function readCompute(op = 'compute', args = {}) {
         : value.preference === 'ask'
           ? 'CircleHelp'
           : 'Cloud',
-    ) + esc(computeLabel[value.preference] || '算力')
-  return value
+    ) + esc(computeLabel()[value.preference] || tr('算力'))
 }
 async function computeSheet(op = 'compute', preference = '') {
   const epoch = openModal(
     'compute',
-    '项目算力',
-    hint(op === 'compute_refresh' ? '正在查询 Google Colab…' : '正在读取本地偏好…'),
+    tr('项目算力'),
+    hint(op === 'compute_refresh' ? tr('正在查询 Google Colab…') : tr('正在读取本地偏好…')),
   )
   try {
     const value = await readCompute(op, preference ? { preference } : {})
     if (epoch !== modalEpoch || !value) return
     const v = value.usage
     const detail = {
-      colab: '训练、长实验和批量推理优先使用云端 GPU',
-      local: '优先在这台 Mac 运行，按需使用云端',
-      ask: '每次启动重任务前由你决定',
+      colab: tr('训练、长实验和批量推理优先使用云端 GPU'),
+      local: tr('优先在这台 Mac 运行，按需使用云端'),
+      ask: tr('每次启动重任务前由你决定'),
     }
     $('sheetBody').innerHTML =
       title(data.project.name) +
-      Object.entries(computeLabel)
+      Object.entries(computeLabel())
         .map(([id, label]) =>
           pick(
             'setCompute',
@@ -226,24 +246,32 @@ async function computeSheet(op = 'compute', preference = '') {
       (v
         ? '<div class="usage"><div><b>' +
           esc(v.balance) +
-          '</b><small>剩余计算单元</small></div><div><b>' +
+          '</b><small>' +
+          tr('剩余计算单元') +
+          '</small></div><div><b>' +
           esc(v.active) +
-          '</b><small>运行实例</small></div><div><b>' +
+          '</b><small>' +
+          tr('运行实例') +
+          '</small></div><div><b>' +
           esc(v.rate) +
-          '</b><small>单元 / 小时</small></div></div>' +
-          hint('上次查询于 ' + time(v.checked, true))
+          '</b><small>' +
+          tr('单元 / 小时') +
+          '</small></div></div>' +
+          hint(tr('上次查询于 ') + time(v.checked, true))
         : '') +
       (!value.available
-        ? hint('未检测到 Colab CLI。')
-        : btn('computeRefresh', '刷新状态', 'RefreshCw', 'outline')) +
+        ? hint(tr('未检测到 Colab CLI。'))
+        : btn('computeRefresh', tr('刷新状态'), 'RefreshCw', 'outline')) +
       hint(
-        '偏好供 Codex 安排项目计算。切换或刷新不会启动实例、上传项目或改变聊天模型。调试和小测试可留在本机。',
+        tr(
+          '偏好供 Codex 安排项目计算。切换或刷新不会启动实例、上传项目或改变聊天模型。调试和小测试可留在本机。',
+        ),
       )
-    $('sheetFooter').innerHTML = btn('dismiss', '完成', '', 'primary')
+    $('sheetFooter').innerHTML = btn('dismiss', tr('完成'), '', 'primary')
   } catch (e) {
     if (epoch !== modalEpoch) return
     showError(epoch, e)
-    $('sheetFooter').innerHTML = btn('compute', '返回', '', 'outline')
+    $('sheetFooter').innerHTML = btn('compute', tr('返回'), '', 'outline')
   }
 }
 document.addEventListener(
@@ -254,6 +282,13 @@ document.addEventListener(
   },
   true,
 )
+// Hover moves title to data-tip. Keep the accessible label current for keyboard users too.
+function setButtonHint(button, text) {
+  if (button.hasAttribute('data-tip')) {
+    if (button.dataset.tip !== text) button.dataset.tip = text
+  } else if (button.title !== text) button.title = text
+  if (button.getAttribute('aria-label') !== text) button.setAttribute('aria-label', text)
+}
 document.addEventListener('pointerover', (e) => {
   const el = e.target.closest('button[title],button[data-tip]')
   if (!el || el.contains(e.relatedTarget)) return
