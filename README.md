@@ -1,15 +1,15 @@
 <div align="center">
-<img src="ui/duo.svg" width="52" alt="">
-<h1>Orca Duo</h1>
-<strong>Gemini reviews. Codex verifies.</strong>
+<h1><img src="ui/duo.svg" width="30" alt=""> Orca Duo</h1>
 
-Get a second opinion on a line of code without leaving your Codex thread.
+**A Gemini sidebar for Codex on macOS.** Quote a line, get a second opinion and test it in the same thread.
 
-[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Report a bug](https://github.com/haosenhuo2006/orca-duo/issues/new)
+[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [How it works](#how-it-works)
 
 <a href="https://github.com/haosenhuo2006/orca-duo/releases/download/v3.7.0/orca-duo-30s.mp4">
 <picture>
+  <source media="(max-width: 640px) and (prefers-reduced-motion: reduce)" srcset="docs/demo/portrait.png">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/demo/poster.png">
+  <source media="(max-width: 640px)" type="image/webp" srcset="docs/demo/portrait.webp">
   <img width="100%" alt="In 30 seconds, quote a checkout retry, choose a Gemini model and hand a duplicate order risk back to Codex for a regression test." src="docs/demo/orca-duo.gif">
 </picture>
 </a>
@@ -74,7 +74,7 @@ The third button is a separate AppKit overlay. The first two buttons in this pre
 - **Storage** uses local SQLite under `~/Library/Application Support/Orca Duo/`. Drafts, prompts, answers and shared preferences are stored in plaintext. Enabled memories and recent history can be included in a request. Review the preview before sharing sensitive material. Gemini requests may consume your Google quota.
 - **Idle behavior** uses SQLite change checks and releases the query connection after about 45 seconds without state reads. With only native clients, the service can exit after 15 minutes without requests or pending work.
 
-[Architecture and setup in Chinese](docs/guide.zh-CN.md) · [Contributing and offline tests](CONTRIBUTING.md)
+[Architecture and setup in Chinese](docs/guide.zh-CN.md) · [Contributing and offline tests](CONTRIBUTING.md) · [Report a bug](https://github.com/haosenhuo2006/orca-duo/issues/new)
 
 ## Credits
 

@@ -6,7 +6,9 @@
 
 <a href="https://github.com/haosenhuo2006/orca-duo/releases/download/v3.7.0/orca-duo-30s.mp4">
 <picture>
+  <source media="(max-width: 640px) and (prefers-reduced-motion: reduce)" srcset="docs/demo/portrait.png">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/demo/poster.png">
+  <source media="(max-width: 640px)" type="image/webp" srcset="docs/demo/portrait.webp">
   <img width="100%" alt="30 秒看完一次协作，选中重试代码，选择 Gemini 型号，最后交给 Codex 验证重复下单风险。" src="docs/demo/orca-duo.gif">
 </picture>
 </a>
