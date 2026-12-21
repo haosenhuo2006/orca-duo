@@ -1,0 +1,5 @@
+interface:
+  display_name: "Gemini 项目协作"
+  short_description: "Codex 主导，在侧栏选择 Gemini 型号，让它主笔、润色、讲解或复核"
+  default_prompt: "请使用 $gemini-collab 打开本对话的 Gemini 协作面板。"
+

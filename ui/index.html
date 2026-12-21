@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orca Duo</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<aside>
+<div class="brand"><img src="duo.svg">Orca Duo</div>
+<button id="projectHome" class="outline" style="margin-bottom:8px"><i data-i="ArrowRight"></i>返回项目协作　⌘ 1</button>
+<button id="new" class="primary"><i data-i="Plus"></i>新建任务<span>⌘ N</span></button>
+<label class="search"><i data-i="Search"></i><input type="search" placeholder="搜索任务" id="search" aria-label="搜索任务"></label>
+<div class="row section"><span>任务记录</span><select id="filter" aria-label="筛选"><option value="">全部</option><option value="running">进行中</option><option value="done">已完成</option><option value="failed">未完成</option><option value="stopped">已停止</option></select></div>
+<nav id="history"></nav>
+<div class="accounts"><div class="row section">本机连接<button id="refresh" title="检查登录状态"><i data-i="RefreshCw"></i></button></div>
+<div id="auth"></div></div>
+</aside>
+<main>
+<header><div class="row"><i data-i="Layers3"></i>协作台 <span class="slash">/</span><b id="crumb">新建任务</b></div><div id="top" class="row"></div></header>
+<div class="scroll" id="scroll">
+<section id="compose">
+<h1>新建协作任务</h1>
+<div class="modes" id="modes"></div>
+<div id="workflow"></div>
+<div class="editor">
+<textarea id="prompt" maxlength="48000" spellcheck="false" placeholder="写下问题、粘贴代码，或添加一份要核对的文本…" aria-label="任务内容"></textarea>
+<div class="row bar"><button id="attach" title="把文件文本添加到输入框"><i data-i="Paperclip"></i>添加文本</button><span id="length"></span><div class="grow"></div>
+<button class="primary" id="start">开始协作 <span>⌘ ↵</span><i data-i="ArrowUp"></i></button></div>
+</div>
+<div class="row privacy"><i data-i="LockKeyhole"></i>仅提交输入框中的材料。任务保存在本机，模型调用使用各自账号额度。</div>
+<div class="row section templates">从示例开始</div><div id="examples"></div>
+</section>
+<section id="detail" hidden></section>
+</div>
+</main>
+<div id="toast" hidden></div>
+<dialog id="confirm"><h3>删除这条本地任务？</h3><p>面板和 Skill 将无法再读取此记录。服务商的对话记录不受影响。</p><div class="row"><div class="grow"></div><button id="keep">取消</button><button id="erase" class="primary">删除记录</button></div></dialog>
+<script src="icons.js"></script><script src="app.js"></script>
+</body></html>

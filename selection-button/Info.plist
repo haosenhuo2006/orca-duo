@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.orca.duo.selection</string>
+<key>CFBundleName</key><string>Orca 选中提问</string>
+<key>CFBundleDisplayName</key><string>Orca 选中提问</string>
+<key>CFBundleExecutable</key><string>OrcaSelection</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>2</string>
+<key>CFBundleShortVersionString</key><string>1.1.0</string>
+<key>CFBundleIconFile</key><string>Duo.icns</string>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
+<key>LSUIElement</key><true/>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSAccessibilityUsageDescription</key><string>仅在 Codex 前台定位选区菜单。点击「在 Orca 协作中提问」后，读取选区并放入本机草稿。</string>
+</dict></plist>

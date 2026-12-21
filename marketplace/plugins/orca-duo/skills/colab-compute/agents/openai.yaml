@@ -1,0 +1,4 @@
+interface:
+  display_name: "Colab 算力"
+  short_description: "训练和长实验优先使用 Colab，本地完成调试和小测试"
+  default_prompt: "请用 $colab-compute 查看本项目的算力偏好和 Colab 状态。"

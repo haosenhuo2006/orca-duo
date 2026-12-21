@@ -1,0 +1,31 @@
+{
+  "name": "orca-duo",
+  "version": "3.6.0",
+  "description": "在当前 Codex 对话旁使用 Gemini，引用主对话选中文字、切换模型并将回复交回 Codex。",
+  "author": {
+    "name": "Orca Duo"
+  },
+  "license": "MIT",
+  "interface": {
+    "displayName": "Gemini 协作",
+    "shortDescription": "让 Gemini 与 Codex 在当前项目中协作",
+    "longDescription": "把项目目标、当前一步和核验结果对齐。临时问题可单独聊。主对话引用后说「给 Gemini」，只放入协作草稿。让 Gemini 主笔、轻润色、换个讲法或复核。在当前对话中选择分工、型号和推理强度，管理记忆与 Colab 算力。发送前可预览和逐条确认。",
+    "developerName": "Orca Duo",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "打开当前对话的 Gemini 协作面板。",
+      "对齐项目进度，告诉我这一步做到哪里了。",
+      "请 Gemini 写一版给读者看的初稿，你核对事实并保留合适的原句。",
+      "请 Gemini 复核当前方案，再由 Codex 验证并写回结果。",
+      "查看本项目的 Colab 算力和当前会话状态。"
+    ],
+    "composerIcon": "./assets/gemini.png",
+    "logo": "./assets/gemini.png"
+  },
+  "mcpServers": "./.mcp.json",
+  "skills": "./skills/"
+}

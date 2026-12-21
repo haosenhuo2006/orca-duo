@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><title>Gemini 协作</title>
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="gemini.png">
+<link rel="stylesheet" href="vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=360">
+</head>
+<body>
+<div id="startup"><img src="gemini.png" alt=""><strong>Gemini 协作</strong><span>正在连接本机协作面板…</span></div>
+<div id="shell" hidden>
+<aside id="nav">
+  <div class="brand"><img src="gemini.png" alt="">Gemini 协作 <div class="grow"></div><button class="icon" title="收起项目" data-action="nav"><i data-i="PanelLeft"></i></button></div>
+  <button id="follow" data-action="follow"><i data-i="Link2"></i>跟随 Codex <span class="switch"></span></button>
+  <div class="search"><i data-i="Search"></i><input id="filter" aria-label="搜索项目" placeholder="搜索项目" type="search"></div>
+  <div class="section">项目 <span id="count"></span></div>
+  <nav id="projects"></nav>
+  <div id="navFooter"><div class="muted" id="synced"></div><button data-action="legacy"><i data-i="PanelsTopLeft"></i>独立任务 <i data-i="ArrowUpRight"></i></button></div>
+</aside>
+<div id="backdrop" hidden data-action="nav"></div>
+<main>
+  <header>
+    <div class="row head">
+      <button class="icon" id="navIcon" title="展开项目列表" data-action="nav"><i data-i="PanelLeft"></i></button>
+      <div id="where" class="row grow">
+        <button class="flat shrink" id="projectLabel" data-action="project"><i data-i="Folder"></i>当前项目</button>
+        <span class="slash">/</span>
+        <button id="threadLabel" class="flat shrink" data-action="threads"></button>
+      </div>
+      <button id="return" class="icon" data-action="return" title="回到 Codex 对话"><i data-i="ArrowUpRight"></i></button>
+      <button id="expandPanel" hidden class="icon" data-action="expandPanel" title="在对话侧栏展开" aria-label="在对话侧栏展开"><i data-i="ArrowUpRight"></i></button>
+      <button class="icon" title="查找协作消息" data-action="search"><i data-i="Search"></i></button>
+      <button class="icon" id="projectButton" title="项目上下文" data-action="context"><i data-i="PanelRight"></i></button>
+      <button class="icon" title="更多选项" data-action="more" aria-haspopup="menu"><i data-i="Ellipsis"></i></button>
+    </div>
+    <div class="row" id="workBar" hidden><button id="workTitle" class="grow" data-action="workProgress"></button><button id="sideMode" data-action="workToggle">单独聊</button></div>
+    <div id="warn" hidden></div>
+    <div id="searchbar" hidden class="row"><input type="search" id="search" placeholder="查找协作消息" aria-label="搜索协作消息"><span id="matches"></span><button data-action="search" class="icon" title="关闭查找"><i data-i="X"></i></button></div>
+  </header>
+  <div id="feed" tabindex="0" aria-label="协作消息">
+    <div id="flow"><button class="quiet" id="older" data-action="older" hidden>加载更多</button><div id="messages"></div></div>
+  </div>
+  <footer>
+    <button class="down" id="down" data-action="bottom" hidden><i data-i="ArrowDown"></i>回到最新</button>
+    <div id="status" role="status" aria-live="polite" hidden></div>
+    <div class="row draftRow"><button class="quiet" id="draftState" data-action="draftConflict" hidden></button></div>
+    <button id="stepChange" class="quiet" data-action="workDraft" hidden></button>
+    <div id="editor">
+      <div id="approval" hidden></div>
+      <div id="quoteList" aria-live="polite" aria-label="本轮主对话引用"></div>
+      <div id="chips"></div>
+      <textarea id="text" rows="1" maxlength="48000" aria-label="给 Gemini 的消息" placeholder="询问 Gemini…" spellcheck="false"></textarea>
+      <div class="row actions">
+        <button class="icon" title="添加文件和上下文" data-action="add" aria-haspopup="menu"><i data-i="Plus"></i></button>
+        <button class="mini" id="roleButton" title="协作方式" data-action="roleMenu" aria-haspopup="menu"></button>
+        <div class="grow"></div>
+        <button class="mini" id="model" data-action="modelMenu" aria-label="选择 Gemini 模型与推理强度" aria-haspopup="menu"><img src="gemini.png" alt=""><span class="clip">Gemini</span><i data-i="ChevronDown"></i></button>
+        <button class="icon" data-action="preview" title="预览实际发送内容" id="preview"><i data-i="Eye"></i></button>
+        <button class="primary send" id="send" title="发送给 Gemini (↵)" data-action="send" disabled><i data-i="ArrowUp"></i></button>
+      </div>
+    </div>
+    <div class="footnote" id="footnote" hidden></div>
+    <div class="row rail">
+      <button class="mini" id="confirm" data-action="confirm" title="切换 Codex 提问的发送方式"></button>
+      <button class="mini" id="depth" data-action="depth" title="引用此前的协作记录"></button>
+      <div class="grow"></div>
+      <button class="mini" id="compute" data-action="compute" title="项目算力偏好"><i data-i="Cloud"></i>Colab 优先</button>
+      <button id="bound" class="icon" data-action="modelInfo" title="模型与登录状态"></button>
+    </div>
+  </footer>
+</main>
+<aside id="context"></aside>
+</div>
+<div id="quoteDrop" hidden><span>松开以引用到草稿</span></div>
+<div id="popup" role="menu" hidden></div>
+<div id="hintbox" role="tooltip" hidden></div>
+<input type="file" hidden id="upload" multiple>
+<dialog id="sheet" aria-labelledby="sheetTitle"><div class="row sheetHeader"><button id="back" data-action="back" class="icon" title="返回"><i data-i="ArrowLeft"></i></button><h2 id="sheetTitle" class="grow"></h2><button data-action="dismiss" class="icon" title="关闭 (Esc)"><i data-i="X"></i></button></div><div id="sheetBody"></div><div id="sheetFooter"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="vendor/marked.umd.js"></script><script src="vendor/purify.min.js"></script>
+<script src="vendor/katex.min.js"></script><script src="icons.js?v=360"></script>
+<script src="host.js?v=360"></script><script src="menus.js?v=360"></script><script src="roles.js?v=360"></script><script src="progress.js?v=360"></script><script src="drafts.js?v=360"></script><script src="memory.js?v=360"></script><script src="quotes.js?v=360"></script><script src="app.js?v=360"></script>
+</body></html>
